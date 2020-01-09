@@ -2,8 +2,9 @@
 * Installation
 * Custom Documentation
 * Custom Endpoints
+* Custom Serialization
 * Security
   * CORS
   * Content Types
-  * Excluding attributes and relationships
+  * Restrict HTTP methods
 
