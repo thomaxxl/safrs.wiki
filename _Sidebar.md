@@ -1,14 +1,17 @@
 * Home
 * Installation
-* Custom Documentation
-* Custom Endpoints
-* Custom Serialization
+* Base Functionality
+* Customization
+  * Documentation
+  * Endpoints
+  * Serialization
+  * Allowed HTTP methods
+  * Json:Api filtering
 * Bulk Requests
-* Json:Api filtering
 * RPC
 * Security
+  * Authentication
   * CORS
   * Content Types
-  * Restrict HTTP methods
-* Container
+* Docker Container
 
