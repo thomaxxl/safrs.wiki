@@ -1,6 +1,6 @@
 # Overview
 
-The swagger documentation is described in the swagger.json file. This documentation is generated from the docstrings in the code and can be customized in several ways. Several examples are implemented in the [custom_swagger.py](https://github.com/thomaxxl/safrs/examples/customization/custom_swagger.py) example
+The swagger documentation is described in the swagger.json file. This documentation is generated from the docstrings in the code and can be customized in several ways. Several examples are implemented in the [custom_swagger.py](https://github.com/thomaxxl/safrs/blob/master/examples/customization/custom_swagger.py) example
 
 # Import Swagger
 
