@@ -1,5 +1,5 @@
 * Home
-* Installation
+* [Installation](installation)
 * Base Functionality
 * Customization
   * Documentation
