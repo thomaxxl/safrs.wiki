@@ -7,6 +7,7 @@
   * Serialization
   * Allowed HTTP methods
   * Json:Api filtering
+* Instances without a SQLAlchemy model
 * Bulk Requests
 * RPC
 * Security
