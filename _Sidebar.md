@@ -2,7 +2,7 @@
 * [Installation](installation)
 * Base Functionality
 * Customization
-  * Documentation
+  * [Documentation](Custom-Documentation)
   * Endpoints
   * Serialization
   * Allowed HTTP methods
