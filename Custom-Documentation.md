@@ -28,3 +28,17 @@ class User(SAFRSBase, db.Model):
         description: User description
     """
 ```
+
+The `jsonapi_rpc` methods may also contain docstrings:
+```python
+    @jsonapi_rpc(http_methods=["POST"])
+    def send_mail(self, **args):
+        """
+        description : Send an email
+        args:
+            email:
+                type : string
+                example : test email
+        """
+        return {"result": args}
+```
