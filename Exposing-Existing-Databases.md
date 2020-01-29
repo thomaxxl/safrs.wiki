@@ -1,15 +1,14 @@
 # Expose an Existing Database as a JSON API with Flask, SQLAlchemy and OpenApi
 
+## Introduction
 It's possible to automatically expose an existing databases as jsonapi web interface using safrs. Someone made a [youtube tutorial](https://www.youtube.com/watch?v=yLEcuJZeitA) on how to implement this.
 
 
-The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/expose_existing) , some links will no longer work. I will add updates to the readme there
-
-## Introduction
-This document describes how to expose a database as a [JSON:API](http://jsonapi.org/) REST api.
 This approach can be used for most databases with SQLAlchemy support (such as mysql, postges, sqlite etc.)
 Here we use the MySQL [employee sample database](https://github.com/datacharmer/test_db) as an example.
 A live version of this API can be found [here](http://www.blackbirdbits.com/).
+
+The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/expose_existing) 
 
 ## Configuration
 
