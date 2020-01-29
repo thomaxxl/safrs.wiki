@@ -14,5 +14,6 @@
   * Authentication
   * CORS
   * Content Types
+* [Exposing Existing Databases](Exposing-Existing-Databases)
 * Docker Container
 
