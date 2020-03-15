@@ -1,7 +1,7 @@
-# Application-wide Access Control
+# Application-Wide Access Control
 You can implement application-wide access control using the [flask `before_request` decorator](https://flask.palletsprojects.com/en/1.1.x/api/#flask.Flask.before_request)
 
-# Instance-Level Access Control
+# Class-Level Access Control
 Access control can be enforced on the API endpoints by means of function decorators that will be applied to the API endpoints of the class where the decorators are declared. This is demonstrated in [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py). In this example we add the [flask-httpauth](https://flask-httpauth.readthedocs.io/en/latest/) `login_required` decorator to the decorators list of the `User` class:
 
 ```python
@@ -28,3 +28,8 @@ def verify_password(username_or_token, password):
 
     return False
 ```
+
+The decorators can be customized, [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py) shows a custom decorator where authentication is only required for specific HTTP methods. 
+
+# Access Control for Attributes and Relationships
+If you need more granular access control, 
