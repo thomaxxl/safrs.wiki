@@ -29,7 +29,12 @@ def verify_password(username_or_token, password):
     return False
 ```
 
-The decorators can be customized, [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py) shows a custom decorator where authentication is only required for specific HTTP methods. 
+The decorators can be customized, [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py) shows a custom decorator where authentication is only required for specific HTTP methods. These decorators are also applied to the relationships exposed by the class objects.
 
 # Access Control for Attributes and Relationships
-If you need more granular access control, 
+More granular access control for attributes can be implemented
+- in the class constructror
+- in the `to_dict` json serialization method
+- using a [custom SQLAlchemy column type](https://docs.sqlalchemy.org/en/13/core/custom_types.html)
+
+Access control for relationships should be implemented in the relationship target classes.
