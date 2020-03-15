@@ -11,7 +11,7 @@
 * Bulk Requests
 * RPC
 * Security
-  * Authentication
+  * [Access Control](Access-Control)
   * CORS
   * Content Types
 * [Exposing Existing Databases](Exposing-Existing-Databases)
