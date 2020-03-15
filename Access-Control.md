@@ -1,0 +1,30 @@
+# Application-wide Access Control
+You can implement application-wide access control using the [flask `before_request` decorator](https://flask.palletsprojects.com/en/1.1.x/api/#flask.Flask.before_request)
+
+# Instance-Level Access Control
+Access control can be enforced on the API endpoints by means of function decorators that will be applied to the API endpoints of the class where the decorators are declared. This is demonstrated in [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py). In this example we add the [flask-httpauth](https://flask-httpauth.readthedocs.io/en/latest/) `login_required` decorator to the decorators list of the `User` class:
+
+```python
+class User(SAFRSBase, db.Model):
+    """
+        description: Protected user resource
+    """
+
+    __tablename__ = "users"
+    id = db.Column(db.String(32), primary_key=True)
+    username = db.Column(db.String(32))
+    # The custom_decorators will be applied to all API endpoints
+    decorators = [auth.login_required]
+```
+
+We create a simplistic `verify_password` function to verify the username and password sent in the Authorization header
+
+```python
+@auth.verify_password
+def verify_password(username_or_token, password):
+    # Implement your authentication here
+    if username_or_token == "user" and password == "pass":
+        return True
+
+    return False
+```
