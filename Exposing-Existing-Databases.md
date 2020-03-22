@@ -8,7 +8,7 @@ This approach can be used for most databases with SQLAlchemy support (such as my
 Here we use the MySQL [employee sample database](https://github.com/datacharmer/test_db) as an example.
 A live version of this API can be found [here](http://www.blackbirdbits.com/).
 
-The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/expose_existing) 
+The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/tree/master/expose_existing) 
 
 ## Configuration
 
@@ -61,13 +61,13 @@ PYTHONPATH=$PWD python3 ./expose_employees.py localhost 5000
 
 This will start the flask webserver at http://localhost:5000 . Here we can see the exposed tables:
 
-![1](images/employees1.PNG)
+![1](../images/employees1.PNG)
 
 ## API Usage
 
 At this point we are able to query the database objects and relationships over HTTP:
 
-![2](images/employees2.PNG)
+![2](../images/employees2.PNG)
 
 For example, to query the department information of an employee:
 
