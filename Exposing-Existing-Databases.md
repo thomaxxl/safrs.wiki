@@ -61,13 +61,13 @@ PYTHONPATH=$PWD python3 ./expose_employees.py localhost 5000
 
 This will start the flask webserver at http://localhost:5000 . Here we can see the exposed tables:
 
-![1](../images/employees1.PNG)
+![1](../docs/images/employees1.PNG)
 
 ## API Usage
 
 At this point we are able to query the database objects and relationships over HTTP:
 
-![2](../images/employees2.PNG)
+![2](../docs/images/employees2.PNG)
 
 For example, to query the department information of an employee:
 
