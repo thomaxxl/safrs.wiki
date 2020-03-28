@@ -5,10 +5,13 @@ Database creation based on http://www.jennifergd.com/post/7/:
 `sudo apt-get install postgis`
 
 - Configure database
-`psql testgis`
-`CREATE EXTENSION postgis;`
 
-`sql
+```psql testgis```
+
+```sql
+CREATE EXTENSION postgis;```
+
+```sql
 CREATE TABLE cities (
     point_id SERIAL PRIMARY KEY,
     location VARCHAR(30),
@@ -16,10 +19,12 @@ CREATE TABLE cities (
     longitude FLOAT,
     geo geometry(POINT)
 );
-`
+```
 - SQL to insert a city
-`INSERT INTO cities (location, latitude, longitude, geo)
+```sql
+INSERT INTO cities (location, latitude, longitude, geo)
 VALUES ('San Bruno', 37.6305, -122.4111, 'POINT(-122.4111 37.6305)');
+```
 
 # 
 
