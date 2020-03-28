@@ -9,7 +9,8 @@ Database creation based on http://www.jennifergd.com/post/7/:
 ```psql testgis```
 
 ```sql
-CREATE EXTENSION postgis;```
+CREATE EXTENSION postgis;
+```
 
 ```sql
 CREATE TABLE cities (
