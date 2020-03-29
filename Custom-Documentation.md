@@ -66,6 +66,8 @@ class Person(BaseModel):
 ```
 
 ## Column Swagger Customization
+Column properties can be declared that will be used to generate customized swagger, for example:
+
 ```python
 class DocumentedColumn(db.Column):
     """
@@ -75,5 +77,6 @@ class DocumentedColumn(db.Column):
     swagger_type = "string"
     swagger_format = "string"
     name_format = "filter[{}]" # Format string with the column name as argument
-    required = False
+    required = False # Property used in the swagger url query parameters
+    sample = "sample value" # Property used in the swagger update models (for POST and PATCH)
 ```
