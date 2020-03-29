@@ -4,7 +4,7 @@
 * Customization
   * [Documentation](Custom-Documentation)
   * Endpoints
-  * Serialization
+  * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * Allowed HTTP methods
   * Json:Api filtering
 * Instances without a SQLAlchemy model
