@@ -4,7 +4,7 @@ The package can be installed as usual:
 python3 -m pip install safrs
 ```
 
-To run the examples, you should clone the repository and install the dependencies (from the examples/requirements.txt), for example with virtualenv:
+To run the [examples](https://github.com/thomaxxl/safrs/tree/master/examples), you should clone the repository and install the dependencies (from the examples/requirements.txt), for example with virtualenv:
 
 ```bash
 virtualenv safrs_test
