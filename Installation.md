@@ -1,6 +1,8 @@
 The package can be installed as usual:
 
-`python3 -m pip install safrs`
+```bash
+python3 -m pip install safrs
+```
 
 To run the examples, you should clone the repository and install the dependencies (from the examples/requirements.txt), for example with virtualenv:
 
