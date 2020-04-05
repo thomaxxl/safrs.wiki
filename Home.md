@@ -5,7 +5,7 @@ This wiki describes how to use and customize safrs.
 The github repository contains an [examples](https://github.com/thomaxxl/safrs/tree/master/examples) directory where much of the functionality is demonstrated.
 
 * [Installation](installation)
-* Base Functionality
+* [Base Functionality](Base-Functionality)
 * [Customization](Customization)
   * [Documentation](Custom-Documentation)
   * Endpoints
