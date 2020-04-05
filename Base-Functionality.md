@@ -14,7 +14,7 @@ class User(SAFRSBase, db.Model):
     email = db.Column(db.String)
 ```
 
-A function `create_api` calls `SAFRSAPI` which creates the API instance. The `expose_object` method creates the API endpoints and generates the API documentation for the `User` class.
+A function `create_api` calls `SAFRSAPI` which creates a flask-restful API instance. The `expose_object` method creates the API endpoints and generates the API documentation for the `User` class.
 
 ```python
 def create_api(app, HOST="localhost", PORT=5000, API_PREFIX=""):
