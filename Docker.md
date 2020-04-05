@@ -1,0 +1,1 @@
+There is a docker image available in this repo: https://github.com/thomaxxl/safrs-example
