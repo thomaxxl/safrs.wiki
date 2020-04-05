@@ -159,9 +159,3 @@ The optional fields attribute is used to implement jsonapi â€œSparse Fieldsetsâ€
 > of that type in its response.
 
 
-#### url_prefix( = '')
-
-### class safrs.base.SAFRSDummy()
-Bases: `object`
-
-Debug class
