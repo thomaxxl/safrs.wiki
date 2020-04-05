@@ -1,4 +1,4 @@
-SAFRSBase has a number of methods and properties which can be overridden to implement customizations. Most of this parameters have the `_s_` prefix.
+SAFRSBase has a number of methods and properties which can be used or overridden to implement customizations. Most of this parameters have the `_s_` prefix.
 
 * `_s_post(cls, **attributes)`
 * `_s_patch(self, **attributes)`
