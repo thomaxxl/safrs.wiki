@@ -11,14 +11,6 @@ This class is mostly used as a sqla model mixin therefore the object attributes 
 match column names or sqla attribute names, this is why most of the methods & properties have
 (or should have, hindsight is great :/) the distinguishing _s_ prefix
 
-
-#### property Type()
-jsonapi spec doesn’t allow “type” as an attribute nmae, but this is a pretty common column name
-we rename type to Type so we can support it. A bit hacky but better than not supporting “type” at all
-This may cause other errors too, for ex when sorting
-:return: renamed type
-
-
 #### \__init__(\*args, \*\*kwargs)
 Object initialization:
 - set the named attributes and add the object to the database
@@ -29,11 +21,6 @@ Object initialization:
 
 #### static \__new__(cls, \*\*kwargs)
 If an object with given arguments already exists, this object is instantiated
-
-
-#### \__str__()
-
-#### \__unicode__()
 
 #### classmethod _get_swagger_doc_object_model()
 Create a schema for object creation and updates through the HTTP PATCH and POST interfaces
@@ -51,22 +38,6 @@ Goal is to extend this in the future
 :permission: 
 :return: Boolean
 
-
-#### _s_class_name( = 'SAFRSBase')
-
-#### _s_clone(\*\*kwargs)
-Clone an object: copy the parameters and create a new id
-:param 
-
-```
-*
-```
-
-kwargs: TBD
-
-
-#### _s_collection_name( = 'SAFRSBase')
-
 #### _s_column_names( = [])
 
 #### _s_columns( = [])
@@ -74,10 +45,6 @@ kwargs: TBD
 #### classmethod _s_count()
 returning None will cause our jsonapi to perform a count() on the result
 this can be overridden with a cached value for performance on large tables (>1G)
-
-
-#### _s_expunge()
-expunge an object from its session
 
 
 #### classmethod _s_filter(filter_args)
