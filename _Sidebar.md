@@ -1,6 +1,6 @@
 * Home
 * [Installation](installation)
-* Base Functionality
+* [Base Functionality](Base-Functionality)
 * [Customization](Customization)
   * [Documentation](Custom-Documentation)
   * Endpoints
