@@ -23,4 +23,4 @@ def create_api(app, HOST="localhost", PORT=5000, API_PREFIX=""):
     user = User(name="test", email="email@x.org")
 ```
 
-The rest of the code is a boilerplate Flask app.
+The rest of the code is a boilerplate [Flask-SQLAlchemy](https://github.com/pallets/flask-sqlalchemy) app.
