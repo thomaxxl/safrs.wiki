@@ -1,7 +1,7 @@
 * Home
 * [Installation](installation)
 * Base Functionality
-* Customization
+* [Customization](Customization)
   * [Documentation](Custom-Documentation)
   * Endpoints
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
