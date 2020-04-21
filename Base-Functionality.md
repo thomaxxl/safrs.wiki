@@ -71,7 +71,7 @@ class Book(SAFRSBase, db.Model):
 ```
 
 The User.book relationship can be queried in the API through the following endpoints:
-![Relations Swagger](https://github.com/thomaxxl/safrs/tree/master/docs/docs/images/Relations_swagger.png)
+![Relations Swagger](https://github.com/thomaxxl/safrs/tree/master/docs/images/Relations_swagger.png)
 
 - POST adds an item to the relationship
 - DELETE removes an item from the relationship
