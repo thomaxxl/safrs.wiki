@@ -29,10 +29,10 @@ The rest of the code is a boilerplate [Flask-SQLAlchemy](https://github.com/pall
 # Usage
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
 * CRUD
+* Relationships
 * Filtering
 * Sorting
 * Pagination
-* Relationships
 * Linking
 
 An addition, this functionality can be refined and extended in many different ways.
@@ -85,8 +85,18 @@ For example, to retrieve all items in the `books_read` relationship from the Peo
 
 ![relationship include swagger](https://github.com/thomaxxl/safrs/raw/master/docs/images/rel_include.PNG)
 
-http://thomaxxl.pythonanywhere.com/api/People/?include=books_read
+`http://thomaxxl.pythonanywhere.com/api/People/?include=books_read`
 
 To retrieve nested relationship items, you can specify the nested relationship name after the '.', to retrieve the authors of the books_read instances for instance, you can use
 
-http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author
+`http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author`
+
+## Sorting
+Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
+
+e.g.
+`http://thomaxxl.pythonanywhere.com/api/People/?sort=name,id`
+
+Reverse sort is also possible by using a `-` in front of the attribute you want to sort. 
+
+`http://thomaxxl.pythonanywhere.com/api/People/?sort=-name`
