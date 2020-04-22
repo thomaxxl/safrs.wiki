@@ -33,7 +33,7 @@ The exposed API implements all [JSON:API](https://jsonapi.org/format/) functiona
 * Filtering
 * Sorting
 * Pagination
-* Linking
+* Resource Linkage
 
 In addition, this functionality can be refined and extended in many different ways.
 
