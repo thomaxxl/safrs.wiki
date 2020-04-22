@@ -35,7 +35,7 @@ The exposed API implements all [JSON:API](https://jsonapi.org/format/) functiona
 * Pagination
 * Linking
 
-An addition, this functionality can be refined and extended in many different ways.
+In addition, this functionality can be refined and extended in many different ways.
 
 
 ## Relationships
@@ -95,8 +95,9 @@ To retrieve nested relationship items, you can specify the nested relationship n
 Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
 
 e.g.
+
 `http://thomaxxl.pythonanywhere.com/api/People/?sort=name,id`
 
-Reverse sort is also possible by using a `-` in front of the attribute you want to sort. 
+Reverse sort is also possible by using a `-` in front of the attribute you want to sort:
 
 `http://thomaxxl.pythonanywhere.com/api/People/?sort=-name`
