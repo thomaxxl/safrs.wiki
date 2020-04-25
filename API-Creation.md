@@ -26,8 +26,13 @@ def create_api(app, HOST="localhost", PORT=5000, API_PREFIX=""):
 
 The rest of the code is a boilerplate [Flask-SQLAlchemy](https://github.com/pallets/flask-sqlalchemy) app.
 
-# Implementation
+# Implementation and Customization Notes
 
 * Columns with an underscore prefix(`_`) won't be exposed
-* You may override SAFRSBase methods to customize serialization and deserialization (see [Customization](Customization))
-
+* You may override `SAFRSBase` methods to customize serialization and deserialization (see [Customization](Customization))
+* Objects are automatically commited, this can be disable by using the `SAFRSBase.db_commit` class property
+* Instead of using multiple inheritance, you may create an abstract superclass
+```python
+class BaseModel(safrs.SAFRSBase, db.Model):
+    __abstract__ = True
+```
