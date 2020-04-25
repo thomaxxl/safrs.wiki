@@ -1,6 +1,7 @@
 * Home
 * [Installation](installation)
-* [Base Functionality](Base-Functionality)
+* [API Creation](API-Creation)
+* [API Functionality](Base-Functionality)
 * [Customization](Customization)
   * [Documentation](Custom-Documentation)
   * Endpoints
