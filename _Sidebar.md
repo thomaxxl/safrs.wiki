@@ -1,4 +1,4 @@
-* Home
+* [Home](https://github.com/thomaxxl/safrs/wiki)
 * [Installation](installation)
 * [API Creation](API-Creation)
 * [API Functionality](API-Functionality)
