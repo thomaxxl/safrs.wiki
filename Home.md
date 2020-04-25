@@ -1,5 +1,3 @@
-# Home
-
 # Overview
 This wiki describes how to use and customize safrs.
 
