@@ -1,6 +1,6 @@
 * Home
 * [Installation](installation)
-* [API Functionality](Base-Functionality)
+* [API Functionality](API-Functionality)
 * [API Creation](API-Creation)
 * [Customization](Customization)
   * [Documentation](Custom-Documentation)
