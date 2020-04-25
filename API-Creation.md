@@ -29,5 +29,5 @@ The rest of the code is a boilerplate [Flask-SQLAlchemy](https://github.com/pall
 # Implementation
 
 * Columns with an underscore prefix(`_`) won't be exposed
-* You may override SAFRSBase methods to customize serialization and deserialization (see Customization)
+* You may override SAFRSBase methods to customize serialization and deserialization (see [Customization](Customization))
 
