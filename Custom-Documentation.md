@@ -17,7 +17,7 @@ custom_swagger = {
 
 This will update the generated swagger with your customizations.
 
-Demo: https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py
+Demo: https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py#L101
 
 # Docstrings
 
