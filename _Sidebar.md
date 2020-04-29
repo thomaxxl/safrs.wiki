@@ -6,7 +6,7 @@
   * [Documentation](Custom-Documentation)
   * Endpoints
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
-  * Allowed HTTP methods
+  * [Allowed HTTP methods](Allowed-HTTP-Methods)
   * [Json:Api filtering](Custom-Filtering)
 * Instances without a SQLAlchemy model
 * Bulk Requests
