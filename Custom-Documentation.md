@@ -8,15 +8,16 @@ You can modify the swagger.json by specifying the `custom_swagger` argument to t
 
 ```python
 custom_swagger = {
-    "info": {"title": "New Title", 
-             "description" : "new description"},
-    "securityDefinitions": {"ApiKeyAuth": {"type": "apiKey", "in": "header", "name": "My-ApiKey"}}
-}
+        "securityDefinitions": {"Bearer": {"type": "apiKey", "in": "header", "name": "Authorization"}},
+        "security": [{"Bearer": []}],
+    }  # Customized swagger will be merged
 
-api = SAFRSAPI(... , custom_swagger=custom_swagger)
+    api = SAFRSAPI(app, custom_swagger=custom_swagger)
 ```
 
-This will update the generated swagger with your customizations
+This will update the generated swagger with your customizations.
+
+Demo: https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py
 
 # Docstrings
 
