@@ -7,7 +7,7 @@
   * Endpoints
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * Allowed HTTP methods
-  * Json:Api filtering
+  * [Json:Api filtering](Custom-Filtering)
 * Instances without a SQLAlchemy model
 * Bulk Requests
 * RPC
