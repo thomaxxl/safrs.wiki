@@ -3,7 +3,7 @@ This wiki describes how to use and customize safrs.
 
 The github repository contains an [examples](https://github.com/thomaxxl/safrs/tree/master/examples) directory where much of the functionality is demonstrated.
 
-The sidebar contains an index with links to the implementation instructions. ->
+The sidebar contains an index with links to the implementation instructions. &#8594;
 
 # API Usage
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
