@@ -9,10 +9,10 @@ The sidebar contains an index with links to the implementation instructions &#85
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
 * CRUD
 * [Relationships](#Relationships)
-* [Filtering](filtering)
-* [Sorting](sorting)
-* [Pagination](pagination)
-* [Resource Linkage]
+* [Filtering](#filtering)
+* [Sorting](#sorting)
+* [Pagination](#pagination)
+* [Resource Linkage](#Resource-Linkage)
 
 In addition, this functionality can be refined and extended in many different ways.
 
