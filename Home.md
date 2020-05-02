@@ -8,11 +8,11 @@ The sidebar contains an index with links to the implementation instructions &#85
 # API Usage
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
 * CRUD
-* Relationships
-* Filtering
-* Sorting
-* Pagination
-* Resource Linkage
+* [Relationships](#Relationships)
+* [Filtering](filtering)
+* [Sorting](sorting)
+* [Pagination](pagination)
+* [Resource Linkage]
 
 In addition, this functionality can be refined and extended in many different ways.
 
@@ -69,6 +69,11 @@ For example, to retrieve all items in the `books_read` relationship from the Peo
 To retrieve nested relationship items, you can specify the nested relationship name after the '.', to retrieve the authors of the books_read instances for instance, you can use
 
 `http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author`
+
+## Filtering
+It's possible to retrieve items based on the value of one of the attributes. For example, if you want to retrieve all People that have an attribute `name` that is "Benny", you provide this as an argument to the `filter[name]` url query parameter:
+
+`/People/?filter[name]=Benny`
 
 ## Sorting
 Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
