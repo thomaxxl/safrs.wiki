@@ -16,6 +16,7 @@
   * CORS
   * Content Types
   * Debug Logs
+* [Performance](Performance)
 * [Examples](Examples)
 * [Exposing Existing Databases](Exposing-Existing-Databases)
 * [Postgis Geoalchemy2 Integration](Postgis-Geoalchemy2)
