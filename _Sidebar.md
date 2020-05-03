@@ -15,7 +15,7 @@
   * [Access Control](Access-Control)
   * CORS
   * Content Types
-  * Debug Logs
+  * [Debug Logs](Debug-Logs)
 * [Performance](Performance)
 * [Examples](Examples)
 * [Exposing Existing Databases](Exposing-Existing-Databases)
