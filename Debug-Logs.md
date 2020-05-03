@@ -1,0 +1,1 @@
+Sometimes logs and log messages may contain sensitive information. The information returned to the user is determined by the flask loglevel.
