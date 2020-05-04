@@ -73,3 +73,22 @@ e.g.
 Reverse sort is also possible by using a `-` in front of the attribute you want to sort:
 
 `http://thomaxxl.pythonanywhere.com/api/People/?sort=-name`
+
+# HTTP Status Codes
+
+HTTP status codes are used to signal success or failure of a REST operation: 
+- 200 : OK 
+- 201 : The request has been fulfilled and resulted in a new resource being created.
+- 204 : No Content, DELETE operation was successful
+- 400 : The services raised an exception, for example in case of invalid input
+- 500 : Internal Server Error
+
+In case of errors( status codes 400+ ), the log file contains a stacktrace. 
+Two custom exceptions are defined in errors.py: ValidationError and GenericError. 
+In case of errors, the webservice will return a default HTTP status code 500 and a customizable error message, for example
+
+```
+{
+  "error": "Failed to execute query Entity '<class 'C2_server.Image'>' has no property 'namex'"
+}
+```
