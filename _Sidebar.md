@@ -10,7 +10,7 @@
   * [Json:Api filtering](Custom-Filtering)
 * Instances without a SQLAlchemy model
 * Bulk Requests
-* RPC
+* [RPC](RPC)
 * Security
   * [Access Control](Access-Control)
   * CORS
