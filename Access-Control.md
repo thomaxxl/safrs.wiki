@@ -34,7 +34,8 @@ The decorators can be customized, [this example](https://github.com/thomaxxl/saf
 # Access Control for Attributes and Relationships
 More granular access control for attributes can be implemented
 - by overriding the `_s_check_perms` method
-- in the class `__init__` constructror
+- in the class `__init__` constructror for post requests
+- in the `orm.reconstructor` for patch requests
 - in the `to_dict` json serialization method
 - using a [custom SQLAlchemy column type](https://docs.sqlalchemy.org/en/13/core/custom_types.html)
 
