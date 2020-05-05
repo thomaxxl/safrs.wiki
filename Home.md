@@ -7,7 +7,7 @@ The sidebar contains an index with links to the implementation instructions &#85
 
 # API Usage
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
-* [CRUD](CRUD]
+* [CRUD](CRUD)
 * [Relationships](#Relationships)
 * [Filtering](#filtering)
 * [Sorting](#sorting)
