@@ -7,7 +7,7 @@ The sidebar contains an index with links to the implementation instructions &#85
 
 # API Usage
 The exposed API implements all [JSON:API](https://jsonapi.org/format/) functionality: 
-* CRUD
+* [CRUD](CRUD]
 * [Relationships](#Relationships)
 * [Filtering](#filtering)
 * [Sorting](#sorting)
@@ -16,6 +16,16 @@ The exposed API implements all [JSON:API](https://jsonapi.org/format/) functiona
 
 In addition, this functionality can be refined and extended in many different ways.
 
+## CRUD
+
+The main purpose for a database-driven API is to provide CRUD operations for database objects. Exposed resource objects can be queried using the [JSON:API format](http://jsonapi.org/format/). The API supports following HTTP operations:
+
+- GET : Retrieve an object or a list of objects
+- PATCH : Update an object.
+- DELETE: Delete an object.
+- POST : Create an object. 
+
+Please check the [JSON:API spec](http://jsonapi.org/format/) for more implementation details. 
 
 ## Relationships
 
