@@ -25,7 +25,7 @@ The main purpose for a database-driven API is to provide CRUD operations for dat
 - DELETE: Delete an object.
 - POST : Create an object. 
 
-Please check the [JSON:API spec](http://jsonapi.org/format/) for more implementation details. 
+Please check the [JSON:API spec](http://jsonapi.org/format/) for more in-depth information. You may also take a look at the [live demo](http://thomaxxl.pythonanywhere.com/api) to get an idea of what is possible.
 
 ## Relationships
 
