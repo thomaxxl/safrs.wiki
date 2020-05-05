@@ -25,7 +25,23 @@ The main purpose for a database-driven API is to provide CRUD operations for dat
 - DELETE: Delete an object.
 - POST : Create an object. 
 
-Please check the [JSON:API spec](http://jsonapi.org/format/) for more in-depth information. You may also take a look at the [live demo](http://thomaxxl.pythonanywhere.com/api) to get an idea of what is possible.
+Please check the [JSON:API spec](http://jsonapi.org/format/) for more in-depth information. You may also take a look at the [live demo](http://thomaxxl.pythonanywhere.com/api) to get an idea of what the operations and format looks like.
+
+Exposed models are declared as SQLAlchemy classes, for example:
+
+```python
+class User(SAFRSBase, db.Model):
+    """
+        description: User description
+    """
+
+    __tablename__ = "Users"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String)
+    email = db.Column(db.String)
+```
+
+By exposing this class, the corresponding CRUD endpoints are created, allowing you to retrieve the information from the database in jsonapi format.
 
 ## Relationships
 
