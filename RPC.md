@@ -81,4 +81,6 @@ It is also possible to encapsulate the response in a json:api formatted response
 
 If you don't want the data returned in the `meta` part but want to craft your own response, you can set the `jsonapi_rpc` `valid_jsonapi` argument to `False`:
 
+```python
 @jsonapi_rpc(http_methods=["POST"], valid_jsonapi=False)
+```
