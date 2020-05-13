@@ -16,6 +16,7 @@
   * CORS
   * Content Types
   * [Debug Logs](Debug-Logs)
+  * [Input Validation](Input-Validation)
 * [Performance](Performance)
 * [Examples](Examples)
 * [Exposing Existing Databases](Exposing-Existing-Databases)
