@@ -63,6 +63,8 @@ To retrieve nested relationship items, you can specify the nested relationship n
 
 `http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author`
 
+If you don't want any relationships to be included in the jsonapi response for an object, you can set the `supports_includes` class attribute to `False`
+
 ## Sorting
 Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
 
