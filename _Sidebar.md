@@ -13,7 +13,7 @@
 * [RPC](RPC)
 * Security
   * [Access Control](Access-Control)
-  * CORS
+  * [CORS](CORS)
   * Content Types
   * [Debug Logs](Debug-Logs)
   * [Input Validation](Input-Validation)
