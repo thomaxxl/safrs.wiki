@@ -97,9 +97,9 @@ To retrieve nested relationship items, you can specify the nested relationship n
 `http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author`
 
 ## Filtering
-The jsonapi base specification is agnostic about filtering strategies supported by a server. The filter query parameter family is reserved to be used as the basis for any filtering strategy.
+The jsonapi base specification is agnostic about filtering strategies supported by a server. The filter query parameter family is reserved to be used as the basis for any filtering strategy (https://jsonapi.org/recommendations/#filtering).
 
-The default filtering scheme makes it possible to retrieve items based on the value of one of the attributes. For example, if you want to retrieve all People that have an attribute `name` that is "Benny", you provide this as an argument to the `filter[name]` url query parameter:
+The default filtering scheme makes it possible to retrieve items based on the exact value of one of the attributes. For example, if you want to retrieve all People that have an attribute `name` that is "Benny", you provide this as an argument to the `filter[name]` url query parameter:
 
 `/People/?filter[name]=Benny`
 
