@@ -97,9 +97,14 @@ To retrieve nested relationship items, you can specify the nested relationship n
 `http://thomaxxl.pythonanywhere.com/api/People/?include=books_read.author`
 
 ## Filtering
-It's possible to retrieve items based on the value of one of the attributes. For example, if you want to retrieve all People that have an attribute `name` that is "Benny", you provide this as an argument to the `filter[name]` url query parameter:
+The jsonapi base specification is agnostic about filtering strategies supported by a server. The filter query parameter family is reserved to be used as the basis for any filtering strategy.
+
+The default filtering scheme makes it possible to retrieve items based on the value of one of the attributes. For example, if you want to retrieve all People that have an attribute `name` that is "Benny", you provide this as an argument to the `filter[name]` url query parameter:
 
 `/People/?filter[name]=Benny`
+
+It is possible to implement your own filtering strategy by overriding the `SAFRSBase._s_filter` classmethod.
+
 
 ## Sorting
 Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
