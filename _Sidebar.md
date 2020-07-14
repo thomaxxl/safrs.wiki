@@ -8,7 +8,7 @@
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * [Allowed HTTP methods](Allowed-HTTP-Methods)
   * [Json:Api filtering](Custom-Filtering)
-* Instances without a SQLAlchemy model
+* [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model)
 * Bulk Requests
 * [RPC](RPC)
 * Security
