@@ -34,6 +34,7 @@ The decorators can be customized, [this example](https://github.com/thomaxxl/saf
 # Access Control for Attributes and Relationships
 More granular access control for attributes can be implemented
 - by overriding the `_s_check_perms` method
+- by overriding the `_s_post` and `_s_patch` methods ([HTTP methods](HTTP-Methods))
 - in the class `__init__` constructror for post requests
 - in the `orm.reconstructor` for patch requests
 - in the `to_dict` json serialization method
