@@ -4,10 +4,10 @@
 * [API Functionality](API-Functionality)
 * [Customization](Customization)
   * [Documentation](Custom-Documentation)
-  * Endpoints
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * [HTTP methods](HTTP-Methods)
   * [Json:Api filtering](Custom-Filtering)
+  * Endpoints
 * [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model)
 * Bulk Requests
 * [RPC](RPC)
