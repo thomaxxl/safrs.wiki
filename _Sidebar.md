@@ -7,6 +7,7 @@
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * [HTTP methods](HTTP-Methods)
   * [Json:Api filtering](Custom-Filtering)
+  * [Column Types](Column-Types)
   * Endpoints
 * [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model)
 * Bulk Requests
