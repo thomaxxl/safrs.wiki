@@ -23,4 +23,4 @@ class EmailType(TypeDecorator):
 
         return value
 ```
-[Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex2_column_type.py)
+&rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex2_column_type.py)
