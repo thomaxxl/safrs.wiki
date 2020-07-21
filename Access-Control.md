@@ -40,4 +40,7 @@ More granular access control for attributes can be implemented
 - in the `to_dict` json serialization method
 - using a [custom SQLAlchemy column type](https://docs.sqlalchemy.org/en/13/core/custom_types.html)
 
-Access control for relationships should be implemented in the relationship target classes.
+Access control for relationships can be implemented 
+- in the relationship target classes.
+- by overriding `_s_relationships`
+- by overriding `_s_get_related`
