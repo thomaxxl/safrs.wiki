@@ -24,3 +24,5 @@ class EmailType(TypeDecorator):
         return value
 ```
 &rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex2_column_type.py)
+
+See also: https://docs.sqlalchemy.org/en/13/core/custom_types.html
