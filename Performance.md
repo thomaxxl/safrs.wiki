@@ -1,5 +1,5 @@
-Fetching an instance without relationship data is very fast (~10ms).
-However, you may incur a performance hit fetching collections and relationships, depending on your database configuration. If you are worried about performance, you should take good care fine-tuning your database and SQLAlchemy model queries.
+Request Performance depends mainly on the database model performance. Querying simple models is quite fast (<10ms).
+However, you may incur a performance hit fetching collections and relationships, depending on your database configuration. If you are worried about performance, you should take good care fine-tuning your database and SQLAlchemy model queries and maybe use caching where appropriate.
 
 # Table count
 
