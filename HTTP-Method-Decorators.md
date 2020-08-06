@@ -27,7 +27,7 @@ class User(SAFRSBase, db.Model):
 
 This decorator will also be called on requests to relationship endpoints. If you want to implement a decorator that will only be called on a specific relationship, you can set the `decorators` attribute on the relationship, for example:
 
-```
+```python
 def test_decorator(func):
     def api_wrapper(*args, **kwargs):
         print(f"decorated method: {func.__name__}")
