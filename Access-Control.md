@@ -47,3 +47,7 @@ Access control for relationships can be implemented
 - in the relationship target classes.
 - by overriding `_s_relationships`
 - by overriding `_s_get_related`
+
+# HTTP Method Decorators
+Security controls can also be implemented by declaring decorators that will be executed when HTTP endpoints will be called.
+This is explained [here](HTTP-Method-Decorators)
