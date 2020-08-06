@@ -8,6 +8,7 @@
   * [HTTP methods](HTTP-Methods)
   * [Json:Api filtering](Custom-Filtering)
   * [Column Types](Column-Types)
+  * [HTTP Method Decorators](HTTP-Method-Decorators)
 * [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model)
 * Bulk Requests
 * [RPC](RPC)
