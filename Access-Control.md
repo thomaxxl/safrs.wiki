@@ -6,7 +6,36 @@ With application-level access control, all authenticated users can retrieve all 
 
 # Restrict HTTP Methods
 
-The HTTP methods that are allowed on a class, are defined by the `SAFRSBase.http_methods` hybrid property. By default, all api-related HTTP methods are allowed ( `["GET", "POST", "PATCH", "DELETE", "PUT", "HEAD", "OPTIONS"]` ). If you want to restrict the allowed methods, you can override this property on the class- or relationship level.
+The HTTP methods that are allowed on a class, are defined by the `SAFRSBase.http_methods` hybrid property. By default, all api-related HTTP methods are allowed ( `["GET", "POST", "PATCH", "DELETE", "PUT", "HEAD", "OPTIONS"]` ). If you want to restrict the allowed methods, you can override this property on the class- or relationship level, for example:
+
+```python
+class User(SAFRSBase, db.Model):
+    """
+        description: User description
+    """
+    __tablename__ = "Users"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String)
+    email = db.Column(db.String)
+    
+    http_methods = ["GET"]
+```
+
+or, to restrict the allowed HTTP Methods on a relationship:
+```python
+class User(SAFRSBase, db.Model):
+    """
+        description: User description
+    """
+    __tablename__ = "Users"
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String)
+    email = db.Column(db.String)
+    others= db.relationship('Others')
+    others.http_methods = ["GET"]
+```
+
+You can also use (SQLAlchemy hybrid properties)[https://docs.sqlalchemy.org/en/13/orm/extensions/hybrid.html] for even more granular control. (Check the safrs (base.py)[https://github.com/thomaxxl/safrs/blob/master/safrs/base.py] to see how the `http_methods` property is implemented).
 
 # Class-Level and Relationship Level Security Controls
 Access control can be enforced on the API endpoints by means of function decorators that will be applied to the API endpoints of the class where the decorators are declared. This is demonstrated in [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py). In this example we add the [flask-httpauth](https://flask-httpauth.readthedocs.io/en/latest/) `login_required` decorator to the `decorators` list of the `User` class:
