@@ -4,6 +4,10 @@ The complexity of implementing proper API access control depends on the granular
 # Application-Wide Access Control
 With application-level access control, all authenticated users can retrieve all API data. You can implement application-wide access control using the [flask `before_request` decorator](https://flask.palletsprojects.com/en/1.1.x/api/#flask.Flask.before_request).
 
+# Restrict HTTP Methods
+
+The HTTP methods that are allowed on a class, are defined by the `SAFRSBase.http_methods` hybrid property. By default, all api-related HTTP methods are allowed ( `["GET", "POST", "PATCH", "DELETE", "PUT", "HEAD", "OPTIONS"]` ). If you want to restrict the allowed methods, you can override this property on the class- or relationship level.
+
 # Class-Level and Relationship Level Security Controls
 Access control can be enforced on the API endpoints by means of function decorators that will be applied to the API endpoints of the class where the decorators are declared. This is demonstrated in [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py). In this example we add the [flask-httpauth](https://flask-httpauth.readthedocs.io/en/latest/) `login_required` decorator to the `decorators` list of the `User` class:
 
