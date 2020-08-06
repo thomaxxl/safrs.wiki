@@ -35,7 +35,7 @@ class User(SAFRSBase, db.Model):
     others.http_methods = ["GET"]
 ```
 
-You can also use (SQLAlchemy hybrid properties)[https://docs.sqlalchemy.org/en/13/orm/extensions/hybrid.html] for even more granular control. (Check the safrs (base.py)[https://github.com/thomaxxl/safrs/blob/master/safrs/base.py] to see how the `http_methods` property is implemented).
+You can also use [SQLAlchemy hybrid properties](https://docs.sqlalchemy.org/en/13/orm/extensions/hybrid.html) for even more flexible control of the allowed methods. (Check the safrs [base.py](https://github.com/thomaxxl/safrs/blob/master/safrs/base.py) to see how the `http_methods` hybrid property is implemented).
 
 # Class-Level and Relationship Level Security Controls
 Access control can be enforced on the API endpoints by means of function decorators that will be applied to the API endpoints of the class where the decorators are declared. This is demonstrated in [this example](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py). In this example we add the [flask-httpauth](https://flask-httpauth.readthedocs.io/en/latest/) `login_required` decorator to the `decorators` list of the `User` class:
