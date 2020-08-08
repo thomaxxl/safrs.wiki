@@ -127,7 +127,7 @@ if __name__ == "__main__":
     app.run(host=host, port=5555)
 ```
 
-Now cities can be added with:
+Now cities can be added like this
 
 ```python
     geo = {
