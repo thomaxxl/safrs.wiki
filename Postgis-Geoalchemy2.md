@@ -126,3 +126,56 @@ if __name__ == "__main__":
 
     app.run(host=host, port=5555)
 ```
+
+Now cities can be added with:
+
+```python
+    geo = {
+          "coordinates": [
+            -122.4111,
+            37.6305
+          ],
+          "type": "Point"
+        }
+    test_city = City(location='Test City', latitude=38.01, longitude=-122.4111, geo=geo)
+    db.session.add(test_city)
+    db.session.commit()
+```
+
+Then a HTTP GET returns
+```json
+{
+  "data": {
+    "attributes": {
+      "geo": {
+        "coordinates": [
+          -122.4111,
+          37.6305
+        ],
+        "type": "Point"
+      },
+      "location": "Test City",
+      "point_id": 3
+    },
+    "id": "3",
+    "links": {
+      "self": "http://192.168.235.136:1237/cities/3/"
+    },
+    "relationships": {},
+    "type": "City"
+  },
+  "included": [],
+  "jsonapi": {
+    "version": "1.0"
+  },
+  "links": {
+    "related": "http://192.168.235.136:1237/cities/3/?fields%5BCity%5D=point_id%2Clocation%2Cgeo",
+    "self": "http://192.168.235.136:1237/cities/3/"
+  },
+  "meta": {
+    "count": 1,
+    "instance_meta": {},
+    "limit": 250
+  }
+}
+```
