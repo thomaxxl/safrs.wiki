@@ -27,7 +27,7 @@ INSERT INTO cities (location, latitude, longitude, geo)
 VALUES ('San Bruno', 37.6305, -122.4111, 'POINT(-122.4111 37.6305)');
 ```
 
-# SAFRS Model
+# App with SAFRS Model
 
 ```python
 import json
