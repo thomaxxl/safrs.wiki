@@ -1,1 +1,2 @@
-There is a docker image available in this repo: https://github.com/thomaxxl/safrs-example
+* Safrs + postgis example: https://github.com/thomaxxl/safrs-postgis
+* Docker image used for unit testing: https://github.com/thomaxxl/safrs-example
