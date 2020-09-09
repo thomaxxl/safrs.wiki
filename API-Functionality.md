@@ -65,6 +65,17 @@ To retrieve nested relationship items, you can specify the nested relationship n
 
 If you don't want any relationships to be included in the jsonapi response for an object, you can set the `supports_includes` class attribute to `False`
 
+## Filtering
+
+The swagger shows the jsonapi filters that can be used in the url query arguments. Items with an exact match of the specified attribute value can be fetched by specifying the corresponding key-value query parameter. For example, suppose the `User` class, exposed at `/Users` has a `name` attribute, to retrieve all
+ instances with the name "John", you can use a `GET` request to
+`/Users?filter[name]=John`.
+
+It is also possible to use more generic filters by specifiying a JSON string
+
+`filter=[{"name":"timestamp","op":"gt","val":"2020-08-01"},{"name":"timestamp","op":"lt","val":"2020-08-02"}]`
+
+
 ## Sorting
 Collection responses can be sorted on the attribute (or attribute csv list) specified in the "sort" url query argument.
 
