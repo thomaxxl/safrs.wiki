@@ -8,7 +8,12 @@ This approach can be used for most databases with SQLAlchemy support (such as my
 Here we use the MySQL [employee sample database](https://github.com/datacharmer/test_db) as an example.
 A live version of this API can be found [here](http://www.blackbirdbits.com/).
 
-The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/tree/master/expose_existing) 
+The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/tree/master/expose_existing)
+
+## Video
+
+Someone made a youtube video:
+[![Video](https://img.youtube.com/vi/yLEcuJZeitA/0.jpg)](https://www.youtube.com/watch?v=yLEcuJZeitA)
 
 ## Configuration
 
