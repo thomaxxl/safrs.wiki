@@ -103,7 +103,7 @@ The default filtering scheme makes it possible to retrieve items based on the ex
 
 `/People/?filter[name]=Benny`
 
-It is possible to implement your own filtering strategy by overriding the `SAFRSBase._s_filter` classmethod.
+It is possible to implement your own filtering strategy by overriding the `SAFRSBase._s_filter` classmethod. The default filtering strategy is documented [here](https://github.com/thomaxxl/safrs/wiki/Custom-Filtering)
 
 
 ## Sorting
