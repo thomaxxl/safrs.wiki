@@ -7,7 +7,7 @@ It is also possible to use more generic filters by specifiying a JSON string, fo
 * `filter=[{"name":"name","op":"eq","val":"Author 0"}]`
 
 Each filter object has the following fields:
-- _name_: The name of the field you want to filter on.
+- __name__: The name of the field you want to filter on.
 - _op_: The operation you want to use (all sqlalchemy operations are available). The valid values are:
   - eq: check if field is equal to something
   - ge: check if field is greater than or equal to something
