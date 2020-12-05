@@ -8,7 +8,7 @@ It is also possible to use more generic filters by specifiying a JSON string, fo
 
 Each filter object has the following fields:
 - __name__: The name of the field you want to filter on.
-- _op_: The operation you want to use (all sqlalchemy operations are available). The valid values are:
+- __op__: The operation you want to use (all sqlalchemy operations are available). The valid values are:
   - eq: check if field is equal to something
   - ge: check if field is greater than or equal to something
   - gt: check if field is greater than to something
@@ -17,7 +17,7 @@ Each filter object has the following fields:
   - is_not: check if field is not a value
   - le: check if field is less than or equal to something
   - lt: check if field is less than to something
-- *val*: The value that you want to compare.
+- __val__: The value that you want to compare.
         
 # Custom Filter
 It is possible to create custom filter methods that will be called with the `filter=` url query parameter argument as function arguments, for example:
