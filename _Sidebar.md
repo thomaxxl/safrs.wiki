@@ -6,7 +6,7 @@
   * [Documentation](Custom-Documentation)
   * [JSON encoding and decoding](JSON-encoding-and-decoding)
   * [HTTP methods](HTTP-Methods)
-  * [Json:Api filtering](Custom-Filtering)
+  * [Json:Api filtering](Json:Api-filtering)
   * [Column Types](Column-Types)
   * [HTTP Method Decorators](HTTP-Method-Decorators)
 * [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model)
