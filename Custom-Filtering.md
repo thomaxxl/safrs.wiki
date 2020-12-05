@@ -7,19 +7,18 @@ It is also possible to use more generic filters by specifiying a JSON string, fo
 * `filter=[{"name":"name","op":"eq","val":"Author 0"}]`
 
 Each filter object has the following fields:
-- name: The name of the field you want to filter on.
-- op: The operation you want to use (all sqlalchemy operations are available). The valid values are:
+- *name*: The name of the field you want to filter on.
+- *op*: The operation you want to use (all sqlalchemy operations are available). The valid values are:
   - eq: check if field is equal to something
-              - ge: check if field is greater than or equal to something
-              - gt: check if field is greater than to something
-              - ne: check if field is not equal to something
-              - is_: check if field is a value
-              - is_not: check if field is not a value
-              - le: check if field is less than or equal to something
-              - lt: check if field is less than to something
-          - val: The value that you want to compare.
+  - ge: check if field is greater than or equal to something
+  - gt: check if field is greater than to something
+  - ne: check if field is not equal to something
+  - is_: check if field is a value
+  - is_not: check if field is not a value
+  - le: check if field is less than or equal to something
+  - lt: check if field is less than to something
+- *val*: The value that you want to compare.
         
-
 # Custom Filter
 It is possible to create custom filter methods that will be called with the `filter=` url query parameter argument as function arguments, for example:
 
