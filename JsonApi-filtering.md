@@ -19,7 +19,7 @@ Each filter object has the following fields:
   - lt: check if field is less than to something
 - __val__: The value that you want to compare.
         
-# Custom Filter
+# Custom Filtering
 It is possible to create custom filter methods that will be called with the `filter=` url query parameter argument as function arguments, for example:
 
 ```python
@@ -36,3 +36,4 @@ class User(SAFRSBase, db.Model):
 
 The query results that are returned will be serialized as json:api objects.
 
+Another way to implement custom filtering is by overriding `SAFRSBase.jsonpai_filter`, for example: https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex6_filtering.py
