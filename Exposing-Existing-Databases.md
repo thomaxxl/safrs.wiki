@@ -10,7 +10,7 @@ A live version of this API can be found [here](http://www.blackbirdbits.com/).
 
 The code for this functionality can be found in [safrs/expose_existing](https://github.com/thomaxxl/safrs/tree/master/expose_existing)
 
-**UPDATE** **A project using this approach can be found here: https://github.com/valhuber/ApiLogicServer**
+**UPDATE !** **A project using this approach can be found here: https://github.com/valhuber/ApiLogicServer**
 
 ## Video
 
