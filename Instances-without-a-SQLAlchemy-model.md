@@ -1,3 +1,5 @@
+It's possible to implement jsonapi endpoints for objects that have no SQLAlchemy model. SAFRS was originally designed to reflect database objects. To expose objects that are not tied to a database, you should override some jsonapi properties in the object definition.
+
 ### Example 1
 [small example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex9_stateless.py) without relationships
 
