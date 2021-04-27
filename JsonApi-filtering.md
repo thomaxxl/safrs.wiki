@@ -36,4 +36,4 @@ class User(SAFRSBase, db.Model):
 
 The query results that are returned will be serialized as json:api objects.
 
-Another way to implement custom filtering is by overriding `SAFRSBase.jsonpai_filter`, for example: https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex6_filtering.py
+Another way to implement custom filtering is by overriding `SAFRSBase.jsonpai_filter`, for example: https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex06_filtering.py
