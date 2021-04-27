@@ -88,6 +88,6 @@ Access control for relationships can be implemented
 
 It is possible to use [LogicBank](https://github.com/valhuber/LogicBank) to implement authorization rules that will be checked using sqlalchemy commit hooks. 
 An example with logicbank can be found here:
-https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex7_logicbank.py
+https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex07_logicbank.py
 
 
