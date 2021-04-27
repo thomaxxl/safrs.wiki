@@ -26,7 +26,7 @@ This method will add a custom field to the JSON result:
 }
 ```
 
-&rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex1_to_dict.py)
+&rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex01_to_dict.py)
 
 # JSON Encoding
 Object attributes are encoded from their database type to json by `safrs.SAFRSJSONEncoder`, default JSON encoder. This class can be extended to implement custom encoding. the [demo_geoalchemy.py](https://github.com/thomaxxl/safrs/blob/master/examples/demo_geoalchemy.py) example implements custom json encoding:
