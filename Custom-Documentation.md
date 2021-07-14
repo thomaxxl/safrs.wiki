@@ -17,7 +17,7 @@ api = SAFRSAPI(app, custom_swagger=custom_swagger)
 
 This will update the generated swagger with your customizations.
 
-Demo: https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py#L101
+Demo: https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex12_swagger.py#L101
 
 You can also customize the swagger after the models have been exposed by calling `SAFRSAPI.update_spec`:
 
