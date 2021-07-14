@@ -1,6 +1,6 @@
 # Overview
 
-The OAS/swagger documentation is described in the swagger.json file. This documentation is generated from the docstrings in the code and can be customized in several ways. Several examples are implemented in the [custom_swagger.py](https://github.com/thomaxxl/safrs/blob/master/examples/customization/custom_swagger.py) example
+The OAS/swagger documentation is described in the swagger.json file. This documentation is generated from the docstrings in the code and can be customized in several ways. Several examples are implemented in the [custom_swagger.py](https://github.com/thomaxxl/safrs/blob/540c78016a18f20b585fffd85ebfc5f932d1b149/examples/mini_examples/ex12_swagger.py) example
 
 # Import Swagger
 
