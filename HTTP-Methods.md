@@ -21,3 +21,16 @@ It is possible to customize the PATCH and POST methods of an instance by overrid
 ```
 
 The `kwargs` dictionary will contain the jsonapi `data.attributes`.
+
+An `_s_post` override should be a classmethod (`POST` is used to create an instance so an instance does not yet exist when this method is called)
+
+```python
+    @classmethod
+    def _s_post(cls, *args, **kwargs):
+        print(kwargs)
+        result = User(*args, **kwargs)
+        print(result)
+        return result
+```
+
+[Example](https://gist.github.com/thomaxxl/48fbd9c0401e677a588c8048522310bd)
