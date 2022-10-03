@@ -28,7 +28,7 @@ An `_s_post` override should be a classmethod (`POST` is used to create an insta
     @classmethod
     def _s_post(cls, *args, **kwargs):
         print(kwargs)
-        result = User(*args, **kwargs)
+        result = cls(*args, **kwargs)
         print(result)
         return result
 ```
