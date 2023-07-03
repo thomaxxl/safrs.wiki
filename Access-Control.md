@@ -71,7 +71,7 @@ HTTP Method decorators are also documented [here](HTTP-Method-Decorators)
 
 # Access Control for Attributes and Relationships
 More granular access control for attributes can be implemented
-- by overriding the `_s_check_perms` method
+- by overriding the `_s_check_perm` method (cfr. [ex_16.py](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex16_perm.py))
 - by overriding the `_s_post` and `_s_patch` methods ([HTTP methods](HTTP-Methods))
 - in the class `__init__` constructror for post requests
 - in the `orm.reconstructor` for patch requests
