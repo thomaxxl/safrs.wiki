@@ -1,61 +1,37 @@
-# 
+# Endpoint Decorators
 
-It may be useful to apply decorators to your API endpoints, for example to implement granular authentication and access control.
-The API will apply decorators in the `decorators` list to all of the exposed HTTP methods.
+- Applies to: Flask primarily; FastAPI uses dependencies and middleware patterns instead
+- Best examples: [`examples/authentication/demo_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py), [`examples/authentication/demo_post_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py)
+- Related pages: [Security and Access Control](Access-Control), [HTTP Methods and Hooks](HTTP-Methods)
 
-Example:
+## What decorators are for
 
-```python
-def test_decorator(func):
-    def api_wrapper(*args, **kwargs):
-        print(f"decorated method: {func.__name__}")
-        return func(*args, **kwargs)
+Decorators let you add cross-cutting behavior to SAFRS endpoints, for example:
 
-    return api_wrapper
+- authentication
+- authorization
+- logging
+- request shaping
 
+## Model-level decorators
 
-class User(SAFRSBase, db.Model):
-    """
-        description: User description
-    """
-    __tablename__ = "Users"
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
-    email = db.Column(db.String)
-    decorators = [test_decorator]
-```
+Flask SAFRS can use model-level decorator lists such as:
 
-This decorator will also be called on requests to relationship endpoints. If you want to implement a decorator that will only be called on a specific relationship, you can set the `decorators` attribute on the relationship, for example:
+- `decorators`
+- `custom_decorators`
 
-```python
-def test_decorator(func):
-    def api_wrapper(*args, **kwargs):
-        print(f"decorated method: {func.__name__}")
-        return func(*args, **kwargs)
+These are commonly used in the authentication examples.
 
-    return api_wrapper
+## Relationship-level decorators
 
+Relationship routes can also have their own decorator and method controls.
 
-class User(SAFRSBase, db.Model):
-    """
-        description: User description
-    """
-    __tablename__ = "Users"
-    id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
-    email = db.Column(db.String)
-    others= db.relationship('UserOthers')
-    others.http_methods = ["GET"]
-    others.decorators = [test_decorator]
+## FastAPI note
 
+The FastAPI adapter does not implement Flask `method_decorators`. Use FastAPI-native dependencies and middleware instead.
 
-class UserOthers(SAFRSBase, db.Model):
-    """
-        description: description of UserOthers, e.g. list of some other instances accessible by the user.
-    """
-    __tablename__ = "UsersOthers"
-    allow_client_generated_ids = True
-    http_methods = ['GET', 'POST', 'DELETE']
-    user_id = db.Column(db.Integer, db.ForeignKey('Users.id'), primary_key=True)
-    other_id = db.Column(db.Integer, primary_key=True, autoincrement=False)
-```
+## Examples
+
+- [`examples/authentication/demo_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py)
+- [`examples/authentication/demo_jwt.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py)
+- [`examples/authentication/demo_post_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py)

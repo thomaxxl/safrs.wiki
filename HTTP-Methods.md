@@ -1,36 +1,40 @@
-# Allowed HTTP Methods
-You can limit the http methods that are allowd by declaring the `http_methods` class attribute:
+# HTTP Methods and Hooks
+
+- Applies to: Flask and FastAPI
+- Best examples: [`examples/mini_examples/ex15_http_hook.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex15_http_hook.py), [`examples/demo_http_method.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_http_method.py)
+- Related pages: [Endpoint Decorators](HTTP-Method-Decorators), [Customization](Customization), [Quickstart (FastAPI)](Quickstart-FastAPI)
+
+## Restricting allowed methods with `http_methods`
+
+You can restrict the CRUD methods SAFRS exposes with `http_methods`.
+
+Examples:
 
 ```python
-class Person(BaseModel):
-    http_methods = ["get"]
+http_methods = {"GET", "POST"}
 ```
 
-# Method Customization
-It is possible to customize the PATCH and POST methods of an instance by overriding the `SAFRSBase` `_s_patch` and `_s_post` methods. For example:
+In the FastAPI adapter, `http_methods` affects both runtime behavior and generated OpenAPI operations.
 
-```python
-    def _s_patch(self, *args, **kwargs):
-        """
-            Verify access when updating a user
-        """
-        print(kwargs)
-        if g.user is self or g.user.role == "admin":
-            return SAFRSBase._s_patch(self, *args, **kwargs)
-        raise AuthorizationError("Not allowed")
-```
+## Hook overrides
 
-The `kwargs` dictionary will contain the jsonapi `data.attributes`.
+Common hook points include:
 
-An `_s_post` override should be a classmethod (`POST` is used to create an instance so an instance does not yet exist when this method is called)
+- `_s_post`
+- `_s_patch`
 
-```python
-    @classmethod
-    def _s_post(cls, *args, **kwargs):
-        print(kwargs)
-        result = cls(*args, **kwargs)
-        print(result)
-        return result
-```
+Example:
 
-[Example](https://gist.github.com/thomaxxl/48fbd9c0401e677a588c8048522310bd)
+- [`examples/mini_examples/ex15_http_hook.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex15_http_hook.py)
+
+## Read-only models
+
+You can create read-only or partially writable models by restricting `http_methods` rather than overriding every individual operation.
+
+## Relationship interaction
+
+Relationship mutation behavior also depends on whether the parent model remains patchable. This is especially visible in the FastAPI adapter.
+
+## FastAPI note
+
+The FastAPI adapter explicitly reads `Model.http_methods`, documents the allowed operations, and gates routes accordingly.

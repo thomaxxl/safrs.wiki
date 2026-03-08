@@ -1,42 +1,34 @@
-# SAFRS Filtering
+# Filtering
 
-This page documents the current filtering behavior in SAFRS for collection endpoints.
+- Applies to: collection endpoints in Flask and FastAPI
+- Best sources: [`docs/filtering.md`](https://github.com/thomaxxl/safrs/blob/master/docs/filtering.md), [`examples/mini_examples/ex06_filtering.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex06_filtering.py), [`examples/mini_examples/ex11_search.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex11_search.py)
+- Related pages: [Sorting, Pagination, and Sparse Fieldsets](Sorting-Pagination-and-Sparse-Fieldsets), [Content Types and Errors](Content-Types-and-Errors), [RPC](RPC)
 
-## 1) Attribute filters (`filter[<attr>]`)
+## Attribute filters: `filter[attribute]`
 
-Use query parameters like:
+Use `filter[attribute]` for simple exact-value matching:
 
 - `GET /Users/?filter[name]=John`
 - `GET /Users/?filter[name]=John,Jane`
 
 Behavior:
 
-- `filter[<attr>]` is parsed as a CSV list and translated to SQL `IN (...)`.
-- Multiple `filter[<attr>]` parameters are combined with `AND`.
-- `id` is supported as a special case.
-- Unknown attributes are rejected.
+- CSV values become SQL `IN (...)`
+- multiple `filter[...]` parameters are combined with `AND`
+- `id` is treated as a supported special case
+- unknown attributes are rejected
 
-This mode is simple and fast for exact-value matching.
+## JSON filter payload: `filter=...`
 
-## 2) JSON filter payload (`filter=...`)
+Use `filter=` with a JSON value when you need operators or boolean grouping.
 
-Use `filter` with a JSON value when you need operators or boolean groups.
-
-### Clause format
-
-Each clause object uses:
-
-- `name`: attribute name (or `id`)
-- `op`: operator
-- `val`: value
-
-Example:
+Single-clause example:
 
 ```text
 filter={"name":"name","op":"eq","val":"Author 0"}
 ```
 
-### Supported operators
+Supported operators include:
 
 - `eq`, `ne`
 - `lt`, `le`, `gt`, `ge`
@@ -44,17 +36,9 @@ filter={"name":"name","op":"eq","val":"Author 0"}
 - `in`, `notin`
 - `is`, `is_`, `is_not`
 
-Notes:
+## Grouped boolean filters
 
-- `like` / `ilike` / `match` / `notilike` expect string values.
-- `in` / `notin` expect array values.
-
-## 3) Grouped boolean filtering (recommended)
-
-Grouped mode is enabled when the JSON payload contains `and`, `or`, or `not`.
-This is the preferred format for predictable boolean logic.
-
-Examples:
+Grouped JSON filters are the clearest way to express boolean logic:
 
 ```text
 filter={"and":[{"name":"age","op":"ge","val":18},{"name":"age","op":"lt","val":65}]}
@@ -64,60 +48,43 @@ filter={"and":[{"name":"age","op":"ge","val":18},{"name":"age","op":"lt","val":6
 filter={"or":[{"name":"name","op":"eq","val":"Alice"},{"name":"name","op":"eq","val":"Bob"}]}
 ```
 
-```text
-filter={"and":[{"or":[{"name":"status","op":"eq","val":"active"},{"name":"status","op":"eq","val":"pending"}]},{"not":{"name":"archived","op":"eq","val":true}}]}
-```
-
 Rules:
 
-- Exactly one group key per object: `and` or `or` or `not`.
-- `and` / `or` require a non-empty array.
-- `not` requires a single object.
+- use one group key per object: `and`, `or`, or `not`
+- `and` and `or` take arrays
+- `not` takes a single nested clause
 
-## 4) Legacy JSON mode (compatibility)
+## Custom filtering hooks
 
-If `filter` JSON does not use group keys, SAFRS keeps legacy behavior:
+You can customize filtering in three main ways:
 
-- A single clause object works.
-- A list of clauses is treated as `OR` between clauses.
+1. implement a class method named `filter`
+2. override `SAFRSBase._s_filter(...)`
+3. provide a custom `jsonapi_filter` strategy
 
-For backward compatibility, legacy `in` / `notin` handling is preserved exactly as before.
+Example direction:
 
-## 5) Validation behavior
+- [`examples/mini_examples/ex06_filtering.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex06_filtering.py)
 
-Invalid filters raise a JSON:API validation error (for example):
+Search-related examples:
+
+- [`examples/mini_examples/ex11_search.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex11_search.py)
+
+## Validation behavior
+
+Invalid filters raise JSON:API validation errors. Common causes:
 
 - invalid JSON in `filter`
-- unknown attribute
-- unknown operator
-- malformed group structure
+- unknown attributes
+- unknown operators
+- malformed grouped filter structures
 
-Current limitation:
+## URL encoding tip
 
-- Relationship-path filtering with dotted names (for example `author.name`) is not supported.
+Because grouped filters are JSON strings, URL-encode the value.
 
-## 6) Custom filtering hooks
+For `curl`, prefer:
 
-You can customize filtering in three ways:
-
-1. Implement a class method named `filter` to receive raw `filter=` input.
-2. Override `SAFRSBase._s_filter(cls, *args, **kwargs)`.
-3. Provide a custom `jsonapi_filter` strategy for the model/API.
-
-Example override:
-
-```python
-class User(SAFRSBase, db.Model):
-    id = db.Column(db.String, primary_key=True)
-    username = db.Column(db.String(32))
-
-    @classmethod
-    def _s_filter(cls, *args, **kwargs):
-        value = args[0] if args else ""
-        return cls.query.filter_by(username=value)
+```bash
+curl --get --data-urlencode 'filter={"or":[{"name":"name","op":"eq","val":"Alice"}]}' ...
 ```
-
-## 7) URL encoding tip
-
-Because grouped filters are JSON strings, URL-encode the value when calling from curl or clients.
-For curl, prefer `--get --data-urlencode` to avoid malformed query strings.

@@ -1,86 +1,40 @@
-# jsonapi_rpc
-While Json:Api is only concerned with CRUD operations, SAFRS does provide the `jsonapi_rpc` decorator that can be used to expose methods. The following decorated method from the [demo_pythonanywhere_com.py] example (https://github.com/thomaxxl/safrs/blob/master/examples/demo_pythonanywhere_com.py) demonstrates this functionality:
+# RPC / Custom Methods
 
-```python
-    @jsonapi_rpc(http_methods=["POST"])
-    def send_mail(self, email):
-        """
-            description : Send an email
-            args:
-                email: test email
-            parameters:
-                - name : my_query_string_param
-                  default : my_value
-        """
-        content = "Mail to {} : {}\n".format(self.name, email)
-        with open("/tmp/mail.txt", "a+") as mailfile:
-            mailfile.write(content)
-        return {"result": "sent {}".format(content)}
-```
+- Applies to: Flask and FastAPI
+- Best examples: [`examples/mini_examples/ex08_rpc.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex08_rpc.py), [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
+- Related pages: [Customization](Customization), [HTTP Methods and Hooks](HTTP-Methods), [Examples](Examples)
 
-```bash
-curl -X POST --header 'Content-Type: application/json' --header 'Accept: application/json' -d '{
-   "meta": {
-     "method": "send_mail",
-     "args": {
-       "email": "test email"
-     }
-   }
- }' 'http://thomaxxl.pythonanywhere.com/api/People/33ac6339-9160-4f64-9483-77a002364a03/send_mail?my_query_string_param=my_value'
-```
+## What this page covers
 
-will return 
-```json
-{
-  "meta": {
-    "result": {
-      "result": "sent Mail to Reader 0 : test email\n"
-    }
-  }
-}
-```
+SAFRS supports JSON:API-style RPC endpoints through `@jsonapi_rpc`.
 
-As you can see, the result returned by the method is encapsulated in the `meta` part.
+You can expose:
 
-# Format jsonapi response
+- class-level RPC methods
+- instance-level RPC methods
 
-By default, jsonapi_rpc results are returned in the `meta` part of the response.
-It is also possible to encapsulate the response in a json:api formatted response body by wrapping the result data in a `SAFRSFormattedResponse` object, for example:
+## Class-level vs instance-level RPC
 
-```python
-    @classmethod
-    @jsonapi_rpc(http_methods=["POST"])
-    def my_rpc(cls, *args, **kwargs):
-        """
-            description : Generate and return a jsonapi-formatted response
-            pageable: false
-            parameters:
-                - name : my_query_string_param
-                  default : my_value
-            args:
-                email: test email
-        """
-        print(args, kwargs)
-        result = cls
-        response = None
-        try:
-            instances = result.query
-            links, instances, count = paginate(instances)
-            data = [item for item in instances]
-            meta = {}
-            errors = None
-            response = SAFRSFormattedResponse(data, meta, links, errors, count)
-        except Exception as exc:
-            safrs.log.exception(exc)
+Class-level RPC methods live on the collection path, for example:
 
-        return response
-```
+- `/Orders/add_order`
 
+Instance-level RPC methods live on the instance path, for example:
 
-# Returning a response that is not jsonapi compliant
+- `/People/{id}/send_mail`
 
-If you don't want the data returned in the `meta` part but want to craft your own response, you can set the `jsonapi_rpc` `valid_jsonapi` argument to `False`:
+## Return shape
 
-```python
-@jsonapi_rpc(http_methods=["POST"], valid_jsonapi=False)
-```
+By default, RPC results are returned in JSON:API-compatible structures, often using `meta` when the result is not a normal resource payload.
+
+For advanced cases, SAFRS also supports custom response helpers such as `SAFRSFormattedResponse`.
+
+## Examples
+
+- [`examples/mini_examples/ex08_rpc.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex08_rpc.py)
+- [`examples/demo_pythonanywhere_com.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_pythonanywhere_com.py)
+- [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
+
+## FastAPI note
+
+The FastAPI adapter also discovers and documents `@jsonapi_rpc` methods. See the FastAPI demo for working examples.

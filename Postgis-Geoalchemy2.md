@@ -1,187 +1,46 @@
-# Docker
+# PostGIS / GeoAlchemy2
 
-https://github.com/thomaxxl/safrs-postgis/
+- Applies to: Flask first, conceptually portable to FastAPI
+- Best example: [`examples/demo_geoalchemy.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_geoalchemy.py)
+- Related pages: [Column Types](Column-Types), [JSON Encoding and Decoding](JSON-encoding-and-decoding), [Examples](Examples)
 
-# Implementation
+SAFRS can expose models that use GeoAlchemy2 / PostGIS columns, but this is still an advanced integration topic rather than a turnkey feature.
 
-Database creation based on http://www.jennifergd.com/post/7/:
+## What you need
 
-- Install packages
+- PostgreSQL with the `postgis` extension enabled
+- GeoAlchemy2 in your application dependencies
+- a model column such as `Geometry("POINT")`
+- custom JSON encoding for geometry values if you want GeoJSON-style responses
 
-`sudo apt-get install postgis`
+## Core pattern
 
-- Configure database
+The working example in [`examples/demo_geoalchemy.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_geoalchemy.py) uses three moving parts:
 
-```psql testgis```
+- a SQLAlchemy model that stores the geometry column
+- conversion logic that turns incoming JSON-like geometry into the database representation
+- a custom JSON encoder that turns database geometry values back into API-safe JSON
 
-```sql
-CREATE EXTENSION postgis;
-```
+In practice, SAFRS treats the field like any other SQLAlchemy-backed attribute. The extra work is in serialization and deserialization.
 
-```sql
-CREATE TABLE cities (
-    point_id SERIAL PRIMARY KEY,
-    location VARCHAR(30),
-    latitude FLOAT,
-    longitude FLOAT,
-    geo geometry(POINT)
-);
-```
-- SQL to insert a city
-```sql
-INSERT INTO cities (location, latitude, longitude, geo)
-VALUES ('San Bruno', 37.6305, -122.4111, 'POINT(-122.4111 37.6305)');
-```
+## Recommended approach
 
-# App with SAFRS Model
+1. Build and test the SQLAlchemy / GeoAlchemy2 model first without SAFRS.
+2. Decide on the API representation you want to expose, for example GeoJSON-like objects.
+3. Add custom encoding and input parsing in the model layer.
+4. Expose the model with SAFRS only after the database round-trip works.
 
-```python
-import json
-from flask import Flask
-from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import func
-from geoalchemy2 import Geometry
-from flask_sqlalchemy import SQLAlchemy
-from safrs import SAFRSBase, SAFRSAPI
-from safrs.json_encoder import SAFRSJSONEncoder
-from geoalchemy2.shape import from_shape, to_shape
-from shapely.geometry import shape
-from shapely import geometry
-from geoalchemy2.elements import _SpatialElement
+## Caveats
 
-app = Flask(__name__)
-db = SQLAlchemy()
+- OpenAPI generation for geometry columns is only as good as the metadata you attach to the field.
+- Clients should not assume all geospatial types are documented perfectly out of the box.
+- Large geospatial queries and distance calculations can be expensive; test them independently from SAFRS.
+- The example is Flask-based. If you use FastAPI, keep the model and encoding logic the same and adapt only the app bootstrap.
 
-class GeoJSONEncoder(SAFRSJSONEncoder):
-    """
-        json encode geometry shapes
-    """
-    def default(self, obj, **kwargs):
-        if isinstance(obj, _SpatialElement):
-            result = geometry.mapping(to_shape(obj))
-            return result
+## Minimal checklist
 
-        return super().default(obj, **kwargs)
-
-
-class DocumentedColumn(db.Column):
-    """
-        The class attributes are used for the swagger
-    """
-
-    description = "Geo column description"
-    swagger_type = "json"
-    swagger_format = "json"
-    sample = {"coordinates": [-122.43129, 37.773972], "type": "Point"}
-
-
-class City(SAFRSBase, db.Model):
-    """
-        A city, including its geospatial data
-    """
-
-    __tablename__ = "cities"
-
-    point_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    location = db.Column(db.String(30),default="Gotham City")
-    geo = DocumentedColumn(Geometry(geometry_type="POINT", srid=25833, dimension=2))
-
-    def __init__(self, *args, **kwargs):
-        # convert the json to geometry database type
-        geo = kwargs.get("geo")
-        kwargs["geo"] = str(to_shape(from_shape(geometry.shape(geo))))
-        print(kwargs["geo"])
-        super().__init__(*args, **kwargs)
-
-    def __repr__(self):
-        return f"<City {self.location}"
-
-    __str__ = __repr__
-
-    def get_cities_within_radius(self, radius):
-        """Return all cities within a given radius (in meters) of this city."""
-        return City.query.filter(func.ST_Distance_Sphere(City.geo, self.geo) < radius).all()
-
-
-def connect_to_db(app):
-    """Connect the database to Flask app."""
-
-    app.config["SQLALCHEMY_DATABASE_URI"] = "postgres:///testgis"
-    app.config["SQLALCHEMY_ECHO"] = False
-    app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-    db.app = app
-    db.init_app(app)
-
-
-def create_api(app, HOST="localhost", PORT=5000, API_PREFIX=""):
-    api = SAFRSAPI(app, host=HOST, port=PORT, prefix=API_PREFIX)
-    app.json_encoder = GeoJSONEncoder
-    api.expose_object(City)
-    print("Starting API: http://{}:{}/{}".format(HOST, PORT, API_PREFIX))
-
-
-if __name__ == "__main__":
-
-    connect_to_db(app)
-    db.create_all()
-    host = "192.168.235.136"
-    with app.app_context():
-        create_api(app, host, 5555)
-        for city in City.query.all():
-            pass  # print(city, city.location)
-
-    app.run(host=host, port=5555)
-```
-
-Now cities can be added like this
-
-```python
-    geo = {
-          "coordinates": [
-            -122.4111,
-            37.6305
-          ],
-          "type": "Point"
-        }
-    test_city = City(location='Test City', latitude=38.01, longitude=-122.4111, geo=geo)
-    db.session.add(test_city)
-    db.session.commit()
-```
-
-Then a HTTP GET returns
-```json
-{
-  "data": {
-    "attributes": {
-      "geo": {
-        "coordinates": [
-          -122.4111,
-          37.6305
-        ],
-        "type": "Point"
-      },
-      "location": "Test City",
-      "point_id": 3
-    },
-    "id": "3",
-    "links": {
-      "self": "http://192.168.235.136:1237/cities/3/"
-    },
-    "relationships": {},
-    "type": "City"
-  },
-  "included": [],
-  "jsonapi": {
-    "version": "1.0"
-  },
-  "links": {
-    "related": "http://192.168.235.136:1237/cities/3/?fields%5BCity%5D=point_id%2Clocation%2Cgeo",
-    "self": "http://192.168.235.136:1237/cities/3/"
-  },
-  "meta": {
-    "count": 1,
-    "instance_meta": {},
-    "limit": 250
-  }
-}
-```
+- database extension enabled
+- geometry column mapped correctly
+- custom encoder returns JSON-safe data
+- POST / PATCH input parsing converts client payload into the DB value
+- example responses validated with a real client

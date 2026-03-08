@@ -1,28 +1,13 @@
+# Column Types
 
-Using SQLAlchemy `TypeDecorator` subclasses it is possible to create custom columns, for example:
+- Applies to: Flask and FastAPI
+- Best example: [`examples/mini_examples/ex02_column_type.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex02_column_type.py)
+- Related pages: [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding), [OpenAPI / Swagger Customization](Custom-Documentation)
 
-```
-    email = db.Column(EmailType)
-```
+Custom SQLAlchemy column types are useful when you want validation and serialization behavior tied closely to a field type.
 
-```python
-class EmailType(TypeDecorator):
-    """
-        example class to perform email validation
-        DB Email Type class: validates email address when bound
-    """
+Example:
 
-    impl = db.String(767)
+- [`examples/mini_examples/ex02_column_type.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex02_column_type.py) validates email values through a custom `TypeDecorator`.
 
-    def __init__(self, *args, **kwargs):
-        super(*args, **kwargs)
-
-    def process_bind_param(self, value, dialect):
-        if "@" not in value:
-            raise ValidationError("Email Validation Error {}".format(value))
-
-        return value
-```
-&rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex02_column_type.py)
-
-See also: https://docs.sqlalchemy.org/en/13/core/custom_types.html
+Use this when a field has type-specific validation or formatting requirements that should live with the SQLAlchemy column itself.

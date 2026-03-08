@@ -1,7 +1,26 @@
-It's possible to implement jsonapi endpoints for objects that have no SQLAlchemy model. SAFRS was originally designed to reflect database objects. To expose objects that are not tied to a database, you should override some jsonapi properties in the object definition.
+# Stateless Endpoints / JABase
 
-### Example 1
-[small example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex09_stateless.py) without relationships
+- Applies to: Flask-first examples; concepts also matter for broader SAFRS usage
+- Best examples: [`examples/demo_stateless.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_stateless.py), [`examples/mini_examples/ex09_stateless.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex09_stateless.py), [`examples/mini_examples/ex10_jabase.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex10_jabase.py)
+- Related pages: [RPC](RPC), [Examples](Examples)
 
-### Example 2
-The [demo_stateless.py](https://github.com/thomaxxl/safrs/blob/master/examples/demo_stateless.py) example demonstrates how to create an exposed object that is not based on an SQLAlchemy instance.
+## When to use this
+
+Use these patterns when you want a SAFRS-style endpoint without a normal SQLAlchemy model behind it.
+
+## Two common paths
+
+- stateless SAFRSBase-style objects
+- `JABase`
+
+## `JABase`
+
+`JABase` is useful for service-style endpoints and RPC-heavy use cases.
+
+Example:
+
+- [`examples/mini_examples/ex10_jabase.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex10_jabase.py)
+
+## Caveat
+
+These patterns are more advanced than the standard SQLAlchemy model workflow. Use the regular SAFRSBase + SQLAlchemy path unless you specifically need stateless behavior.

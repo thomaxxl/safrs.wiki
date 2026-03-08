@@ -1,53 +1,54 @@
-# to_dict
-The "`attributes`" JSON dictionary produced by the API is created by the `to_dict` method of `SAFRSBase`. This method can be overridden to produce a customized response. An example of this is implemented in the [demo_pythonanywhere_com.py](https://github.com/thomaxxl/safrs/blob/master/examples/demo_pythonanywhere_com.py#L204) :
+# Serialization and `jsonapi_attr`
 
-```python
-    def to_dict(self):
-        result = SAFRSBase.to_dict(self)
-        result["custom_field"] = "some customization"
-        return result
-```
+- Applies to: Flask and FastAPI
+- Best examples: [`examples/mini_examples/ex01_to_dict.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex01_to_dict.py), [`examples/mini_examples/ex03_jsonapi_attr.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex03_jsonapi_attr.py)
+- Related pages: [Customization](Customization), [Relationships and Includes](Relationships-and-Includes), [Column Types](Column-Types)
 
-This method will add a custom field to the JSON result:
+## Default serialization
 
-```json
-{
-  "data": {
-    "attributes": {
-      "custom_field": "some customization", 
-      "name": "name0"
-    }, 
-    "id": 1, 
-    "links": {
-      "self": "http://127.0.0.1:5000/api/Publishers/1/"
-    }, 
-    "type": "Publisher"
-  }
-}
-```
+By default, SAFRS serializes exposed SQLAlchemy model attributes and relationships into JSON:API resource documents.
 
-&rarr; [Example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex01_to_dict.py)
+## Overriding `to_dict`
 
-# JSON Encoding
-Object attributes are encoded from their database type to json by `safrs.SAFRSJSONEncoder`, default JSON encoder. This class can be extended to implement custom encoding. the [demo_geoalchemy.py](https://github.com/thomaxxl/safrs/blob/master/examples/demo_geoalchemy.py) example implements custom json encoding:
+Override `to_dict` when you want to customize the serialized attribute payload for a resource.
 
-```python
-class GeoJSONEncoder(SAFRSJSONEncoder):
-    """
-        json encode geometry shapes
-    """
-    def default(self, obj, **kwargs):
-        if isinstance(obj, _SpatialElement):
-            result = geometry.mapping(to_shape(obj))
-            return result
+Example:
 
-        return super().default(obj, **kwargs)
-```
+- [`examples/mini_examples/ex01_to_dict.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex01_to_dict.py)
 
-This encoder can be passed as an argument to SAFRSAPI, where it will be used to encode database data produced by the API:
+## `jsonapi_attr`
 
-```python
-SAFRSAPI(app, json_encoder=GeoJSONEncoder)
-```
+Use `@jsonapi_attr` for computed attributes that should appear in the API.
 
-# JSON decoding
+This is the best fit when:
+
+- the value is derived
+- the field does not map directly to a stored column
+- you want a cleaner per-attribute customization than a whole `to_dict` override
+
+## Writable computed attributes
+
+`@jsonapi_attr` also supports writable computed properties through setters.
+
+See the `password` example in:
+
+- [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
+
+## Hiding attributes and relationships
+
+Relevant controls include:
+
+- `exclude_attrs`
+- `exclude_rels`
+- `relationship.expose = False`
+
+Examples:
+
+- [`examples/mini_examples/ex05_secret_relationship.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex05_secret_relationship.py)
+- [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
+
+## When to use which tool
+
+- use `to_dict` when you want to reshape the serialized resource broadly
+- use `@jsonapi_attr` when you want targeted computed attributes
+- use exclusion controls when a field or relationship should not be public

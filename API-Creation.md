@@ -1,38 +1,82 @@
-# Exposing Instances
-SAFRS' main purpose is to easily expose SQLAlchemy models as a json:api webservice. This is demonstrated in the [mini_app.py](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py) example.
+# Quickstart (Flask)
 
-In this app, an SQLa model class, named `User`, is created:
+- Applies to: Flask
+- Best example: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py)
+- Related pages: [Installation](Installation), [Quickstart (FastAPI)](Quickstart-FastAPI), [Relationships and Includes](Relationships-and-Includes)
+
+## What this page covers
+
+This page shows the smallest Flask + SQLAlchemy + SAFRS app that exposes one model as a JSON:API resource.
+
+## Minimal model
+
+The classic SAFRS pattern is:
+
+1. create a Flask app,
+2. initialize `SQLAlchemy`,
+3. define models that inherit both `SAFRSBase` and the SQLAlchemy model base,
+4. create a `SafrsApi`,
+5. call `api.expose_object(Model)`.
+
+Example based on [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py):
 
 ```python
-class User(SAFRSBase, db.Model):
-    """
-        description: User description
-    """
+from flask import Flask
+from flask_sqlalchemy import SQLAlchemy
+from safrs import SAFRSBase, SafrsApi
 
+db = SQLAlchemy()
+
+
+class User(SAFRSBase, db.Model):
     __tablename__ = "Users"
     id = db.Column(db.Integer, primary_key=True)
     name = db.Column(db.String)
     email = db.Column(db.String)
+
+
+def create_app(host="127.0.0.1"):
+    app = Flask("demo_app")
+    app.config.update(SQLALCHEMY_DATABASE_URI="sqlite:///")
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
+        api = SafrsApi(app, host=host, port=5000, prefix="")
+        api.expose_object(User)
+        User(name="test", email="email@x.org")
+    return app
 ```
 
-A function `create_api` calls `SAFRSAPI` which creates a flask-restful API instance. The `expose_object` method creates the API endpoints and generates the API documentation for the `User` class.
+## What `api.expose_object(User)` does
 
-```python
-def create_api(app, HOST="localhost", PORT=5000, API_PREFIX=""):
-    api = SAFRSAPI(app, host=HOST, port=PORT, prefix=API_PREFIX)
-    api.expose_object(User)
-    user = User(name="test", email="email@x.org")
+Exposing a model creates the resource URLs and documentation for that model. At a minimum this includes:
+
+- a collection endpoint for `Users`
+- an instance endpoint for `Users/{id}`
+- generated documentation for the resource and its methods
+
+## Run the app
+
+```bash
+python examples/mini_app.py
 ```
 
-The rest of the code is a boilerplate [Flask-SQLAlchemy](https://github.com/pallets/flask-sqlalchemy) app.
+## Open the generated API
 
-# Implementation and Customization Notes
+The example prints the API base URL on startup. SAFRS Flask also generates Swagger/OpenAPI documentation for the exposed resources.
 
-* Columns with an underscore prefix(`_`) won't be exposed
-* You may override `SAFRSBase` methods to customize serialization and deserialization (see [Customization](Customization))
-* Objects are automatically commited, this can be disable by using the `SAFRSBase.db_commit` class property
-* Instead of using multiple inheritance, you may create an abstract superclass
-```python
-class BaseModel(safrs.SAFRSBase, db.Model):
-    __abstract__ = True
-```
+If you want a slightly richer example that includes relationships, open:
+
+- [`examples/demo_relationship.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_relationship.py)
+
+## Important notes
+
+- Models should inherit both `SAFRSBase` and the SQLAlchemy model base.
+- Underscore-prefixed attributes are not part of the normal public JSON:API surface.
+- `db_commit` and hook customization exist, but they are advanced topics. See [HTTP Methods and Hooks](HTTP-Methods) and [Customization](Customization).
+
+## Next steps
+
+- [Relationships and Includes](Relationships-and-Includes)
+- [Filtering](JsonApi-filtering)
+- [Customization](Customization)
