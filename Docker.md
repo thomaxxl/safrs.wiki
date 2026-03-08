@@ -1,35 +1,44 @@
 # Docker / Deployment
 
-- Applies to: Flask demo container in the current repository
-- Best source: [`examples/docker_sqlite_demo/README.md`](https://github.com/thomaxxl/safrs/blob/master/examples/docker_sqlite_demo/README.md)
-- Related pages: [Examples](Examples), [CORS](CORS)
+- Applies to: current FastAPI demo container in the repository
+- Best source: [`examples/docker_fastapi_demo/README.md`](https://github.com/thomaxxl/safrs/blob/master/examples/docker_fastapi_demo/README.md)
+- Related pages: [Examples](Examples), [Quickstart (FastAPI)](Quickstart-FastAPI), [CORS](CORS)
+
+The repository includes a containerized FastAPI demo that packages a SAFRS backend, a React admin frontend, nginx reverse proxying, and several small FastAPI example apps behind one origin. It is primarily a local demo and validation environment, not a production deployment recipe.
 
 ## What exists today
 
-The repository contains a SQLite-only demo container under:
+The current containerized demo lives under:
 
-- [`examples/docker_sqlite_demo`](https://github.com/thomaxxl/safrs/tree/master/examples/docker_sqlite_demo)
+- [`examples/docker_fastapi_demo`](https://github.com/thomaxxl/safrs/tree/master/examples/docker_fastapi_demo)
+
+It includes:
+
+- a Northwind-backed FastAPI SAFRS app
+- a React admin frontend served through Vite
+- nginx serving a small landing page and proxying the SPA and APIs
+- additional FastAPI example apps exposed under their own URL prefixes
 
 ## Quick start
 
 ```bash
-cd examples/docker_sqlite_demo
+cd examples/docker_fastapi_demo
 docker compose up --build
 ```
 
 Then open:
 
-- API docs: `http://localhost:1237/api/`
-- swagger JSON: `http://localhost:1237/api/swagger.json`
+- landing page: `http://localhost:8000/`
+- admin app: `http://localhost:8000/admin-app/`
+- FastAPI docs: `http://localhost:8000/docs`
 
-## Files in that demo
+## What the demo is good for
 
-- `demo_app.py`
-- `demo_wsgi.py`
-- `entrypoint.sh`
-- `docker-compose.yml`
-- `Dockerfile`
+- validating SAFRS FastAPI behavior from a browser
+- testing the React admin frontend against a live JSON:API backend
+- demonstrating same-origin reverse proxying for frontend plus API
+- exposing small example apps without running them separately on the host
 
 ## Practical note
 
-The demo is SQLite-first and intended for a simple local containerized run, not as a claim that every production deployment should look the same.
+This demo is intentionally convenient and self-contained. Use it as a working example and a validation harness, then adapt the pieces you need for your own deployment model.
