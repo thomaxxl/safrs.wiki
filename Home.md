@@ -3,7 +3,7 @@
 SAFRS exposes SQLAlchemy models as a JSON:API service and generates API documentation for the exposed resources.
 
 - Applies to: Flask and FastAPI
-- Best examples: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py), [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py)
+- Simple examples: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py), [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py)
 - Related pages: [Installation](Installation), [Quickstart (Flask)](API-Creation), [Quickstart (FastAPI)](Quickstart-FastAPI), [Examples](Examples)
 
 ## Choose your path
