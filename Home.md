@@ -8,7 +8,7 @@ SAFRS exposes SQLAlchemy models as a JSON:API service and generates API document
 
 ## Choose your path
 
-- Start with [Quickstart (Flask)](API-Creation) if you want the classic SAFRS workflow.
+- Start with [Quickstart (Flask)](API-Creation) if you want to use Flask.
 - Start with [Quickstart (FastAPI)](Quickstart-FastAPI) if you want the experimental FastAPI adapter and FastAPI-native docs.
 
 ## Core topics
