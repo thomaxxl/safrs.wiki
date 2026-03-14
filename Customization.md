@@ -13,6 +13,8 @@ Use [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding) when you need
 - override `to_dict`
 - expose computed attributes
 - add writable computed properties with setters
+- document computed attrs with `description`, `default`, `swagger_type`, and `swagger_format`
+- understand read-only vs writable `jsonapi_attr` request behavior
 - hide attributes or relationships
 
 ## HTTP methods and hooks
