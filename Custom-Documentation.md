@@ -46,6 +46,7 @@ Rules:
 - `parameters:` lets you add explicit OpenAPI parameters
 
 For `valid_jsonapi=False` RPC methods, the generated request body is documented as a raw JSON object instead of `{"meta": {"args": ...}}`.
+Flask Swagger/OpenAPI also advertises `application/json` request/response media types for those raw-JSON RPC methods.
 
 ## `custom_swagger`
 

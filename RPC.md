@@ -62,6 +62,7 @@ Notes:
 - GET ignores the request body.
 - Reserved JSON:API transport params such as `include`, `fields[...]`, `filter[...]`, and `page[...]` are stripped before kwargs are passed to your method.
 - Invalid payload shapes are client errors (`400`), not silent fallbacks.
+- Missing or unexpected kwargs are validated against the Python function signature before the method is invoked.
 
 ## Return shape
 
@@ -83,6 +84,11 @@ For advanced cases, SAFRS also supports custom response helpers such as `SAFRSFo
 - argument binding mistakes such as missing required kwargs or unexpected kwargs return `400`
 - explicit `ValidationError(...)` raised by your RPC method also returns `400`
 - unhandled application errors still return `500`
+
+Binding failures keep the signature detail in the error message, for example:
+
+- `Invalid RPC args: missing a required argument: 'email'`
+- `Invalid RPC args: got an unexpected keyword argument 'extra'`
 
 If the method needs input validation, raise `ValidationError` directly instead of relying on a generic exception.
 
