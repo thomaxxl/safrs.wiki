@@ -12,6 +12,7 @@
 * [Customization](Customization)
   * [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding)
   * [HTTP Methods and Hooks](HTTP-Methods)
+  * [Upserts](Upserts)
   * [Endpoint Decorators](HTTP-Method-Decorators)
   * [OpenAPI / Swagger Customization](Custom-Documentation)
   * [Column Types](Column-Types)
