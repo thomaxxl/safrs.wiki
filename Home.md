@@ -25,6 +25,7 @@ SAFRS exposes SQLAlchemy models as a JSON:API service and generates API document
 - [Customization](Customization) is the hub page for serialization, methods, decorators, docs generation, and configuration.
 - [RPC / Custom Methods](RPC) covers `@jsonapi_rpc` methods.
 - [Security and Access Control](Access-Control) covers decorators, permission hooks, and auth-related examples.
+- [Lightweight Authorization Registry](Authorization-Registry) documents optional SQL-backed row and field grants.
 
 ## Advanced topics
 

@@ -18,6 +18,7 @@
   * [Column Types](Column-Types)
   * [Configuration Reference](Configuration-Reference)
 * [Security and Access Control](Access-Control)
+* [Authorization Registry](Authorization-Registry)
   * [Security Hardening](Security-Hardening)
   * [CORS](CORS)
   * [Input Validation](Input-Validation)

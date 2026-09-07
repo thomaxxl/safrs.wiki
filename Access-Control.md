@@ -190,8 +190,8 @@ and field masks are evaluated before getters.
 V1 supports single integer or text primary keys. Protected relationship
 mutations, nested writes, generic foreign-key assignments, cross-row delete
 effects, and RPCs fail closed until explicitly integrated. See
-`docs/authorization-registry.md` and
-`examples/mini_examples/ex17_authorization_registry.py` for the full contract.
+[Lightweight Authorization Registry](Authorization-Registry) for the complete
+configuration, migration, grant, enforcement, and limitation contract.
 
 ## Example files
 
