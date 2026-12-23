@@ -1,125 +1,59 @@
-# Quickstart (FastAPI)
+# Quickstart with FastAPI
 
-- Applies to: FastAPI
-- Best examples: [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py), [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
-- Related pages: [Installation](Installation), [Quickstart (Flask)](API-Creation), [Relationships and Includes](Relationships-and-Includes)
-
-## Status
-
-The FastAPI adapter is currently experimental.
-
-The repository already contains:
-
-- a dedicated adapter under `safrs/fastapi/`
-- a minimal example
-- a fuller demo app
-- FastAPI parity and error-handling tests
-
-## What the adapter gives you
-
-The FastAPI adapter keeps SAFRS-style JSON:API CRUD and relationship semantics, while using FastAPI for:
-
-- application wiring
-- OpenAPI generation
-- Swagger UI at `/docs`
-- middleware and dependency patterns
-
-## Minimal app
-
-Based on [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py):
+The experimental FastAPI adapter exposes SQLAlchemy models using FastAPI routes and OpenAPI. After [installing SAFRS](Installation), save this as `fastapi_app.py`. The example creates `users.db` in the working directory.
 
 ```python
-import safrs
-from fastapi import FastAPI
-from safrs import SAFRSBase
-from safrs.fastapi.api import SafrsFastAPI
-from sqlalchemy import Column, Integer, String, create_engine
-from sqlalchemy.orm import declarative_base, scoped_session, sessionmaker
+from types import SimpleNamespace
 
-Base = declarative_base()
+from fastapi import FastAPI
+from sqlalchemy import create_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, scoped_session, sessionmaker
+
+from safrs import SAFRSBase
+from safrs.fastapi import SafrsFastAPI
+
+
+class Base(DeclarativeBase):
+    pass
 
 
 class User(SAFRSBase, Base):
     __tablename__ = "Users"
-    id = Column(Integer, primary_key=True)
-    name = Column(String)
-    email = Column(String)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str]
 
 
-class _SAFRSDBWrapper:
-    def __init__(self, session, model):
-        self.session = session
-        self.Model = model
+engine = create_engine("sqlite:///users.db")
+Base.metadata.create_all(engine)
+Session = sessionmaker(bind=engine)
+database = SimpleNamespace(Model=Base, session=scoped_session(Session))
+with Session.begin() as session:
+    if session.get(User, 1) is None:
+        session.execute(User.__table__.insert().values(id=1, name="Ada"))
 
-
-def create_app() -> FastAPI:
-    engine = create_engine("sqlite:///./mini_fastapi.db", future=True)
-    SessionFactory = sessionmaker(bind=engine, autoflush=False, autocommit=False, future=True)
-    Session = scoped_session(SessionFactory)
-
-    safrs.DB = _SAFRSDBWrapper(Session, Base)
-    Base.metadata.create_all(engine)
-
-    app = FastAPI(title="SAFRS FastAPI mini app")
-
-    @app.middleware("http")
-    async def safrs_session_middleware(request, call_next):
-        try:
-            return await call_next(request)
-        finally:
-            Session.remove()
-
-    api = SafrsFastAPI(app)
-    api.expose_object(User)
-    return app
+app = FastAPI()
+api = SafrsFastAPI(app, prefix="/api", app_db=database, session_factory=Session)
+api.expose_object(User)
 ```
 
-## The DB/session wrapper SAFRS expects
+Run the app from the directory containing the file.
 
-The FastAPI path does not use Flask-SQLAlchemy directly, so the example provides a tiny wrapper with:
+```bash
+python -m uvicorn fastapi_app:app --port 8000
+```
 
-- `.session`
-- `.Model`
+Open [Swagger UI](http://127.0.0.1:8000/docs) or the [OpenAPI document](http://127.0.0.1:8000/openapi.json). SAFRS also serves `/swagger.json` as a compatibility alias. In a second terminal, run the following commands.
 
-That is enough for SAFRS internals to work with the SQLAlchemy session and declarative base.
+```bash
+export API=http://127.0.0.1:8000/api
+curl -sS "$API/Users/1/"
+```
 
-## Session cleanup
+Expect a `User` resource with `id` equal to `"1"`. Continue with [CRUD requests](API-Functionality).
 
-The example uses FastAPI middleware to call `Session.remove()` after each request. Do not skip this part.
+## Configure the adapter
 
-## Docs endpoints
-
-The minimal example exposes:
-
-- `/docs`
-- `/openapi.json`
-- `/swagger.json` as a compatibility alias
-
-Different example apps may choose a different canonical OpenAPI URL, but `/docs` is the main browser entry point.
-
-## Relationship item mode
-
-The FastAPI adapter supports `relationship_item_mode`:
-
-- `disabled`
-- `hidden`
-- `enabled`
-
-This controls whether `/{relationship}/{target_id}` endpoints exist at runtime and whether they appear in the schema.
-
-## Method gating
-
-FastAPI respects `Model.http_methods`. That affects both runtime behavior and generated OpenAPI operations.
-
-## Known differences from Flask
-
-- Flask uses SAFRS Flask decorators and Flask-SQLAlchemy integration directly.
-- FastAPI uses middleware and dependencies instead of Flask-only decorator patterns.
-- Flask `method_decorators` are not supported by the FastAPI adapter; use FastAPI-native dependencies instead.
-- FastAPI support is still explicitly experimental.
-
-## Where to go next
-
-- [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
-- [Relationships and Includes](Relationships-and-Includes)
-- [Content Types and Errors](Content-Types-and-Errors)
+- `session_factory=Session` gives each request a fresh synchronous SQLAlchemy session. Use [`current_session()`](Transactions-and-Sessions) in model methods, dependencies and RPCs. SAFRS handles cleanup by default.
+- `app_db=database` binds the model base and fallback session to this API. With a factory alone, ordinary generated routes can use the factory without a wrapper. An explicit database is useful for scripts and multiple applications.
+- Use [FastAPI dependencies and operation policies](FastAPI-Authorization) to protect data. Protect documentation separately with `docs_dependencies`. The sample is public.
+- `relationship_item_mode` controls optional item GET routes. See [relationships](Relationships-and-Includes). Check [client compatibility](Compatibility) for adapter differences.

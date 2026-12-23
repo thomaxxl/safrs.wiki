@@ -1,91 +1,39 @@
-# SAFRSBase Customization
+# Customize model behavior
 
-- Applies to: Flask and FastAPI
-- Best source: [`safrs/base.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/base.py)
-- Related pages: [SAFRSBase](SAFRSBase), [Customization](Customization), [Access Control](Access-Control), [Filtering](JsonApi-filtering)
+Use [model settings](SAFRSBase#model-settings) for fixed exposure rules. Override a method when behavior depends on request data or the current caller. Put the methods below on your `SAFRSBase` subclass.
 
-Most SAFRS customization happens by overriding methods or class attributes on your `SAFRSBase` subclass.
+## Collection queries
 
-## Most useful override points
+| Member | How to use it |
+| --- | --- |
+| `cls._s_query` | Base SQLAlchemy query for the active session. Access it as a property |
+| `filter(cls, value)` or `_s_filter(cls, *args, **kwargs)` | Interpret `filter=`. [Declare inspected fields](JsonApi-filtering#define-a-custom-filter) with `@jsonapi_filter_fields` |
+| `_s_query_scope(cls, query_or_items)` | [Restrict visible rows](Access-Control#scope-rows-before-counting-them) before counting and paging |
+| `_s_get(cls, **kwargs)` | Return a filtered, scoped collection. Call `super()._s_get(**kwargs)` to preserve the default filtering and scope |
 
-### Object lifecycle
+For example, on a model with a Boolean `active` column, this class method limits the main collection to active records.
 
-- `_s_post(cls, jsonapi_id=None, **params)`  
-  Called for JSON:API `POST` creation.
+```python
+@classmethod
+def _s_get(cls, **kwargs):
+    return super()._s_get(**kwargs).filter(cls.active.is_(True))
+```
 
-- `_s_patch(self, **attributes)`  
-  Called for JSON:API `PATCH` updates.
+This example assumes the parent returns a SQLAlchemy query. Leave ordering, counting and slicing to SAFRS. Generated page totals come from the scoped collection. Overriding `_s_count` alone will not change those totals. For mandatory visibility restrictions, also cover single IDs, includes and related routes through [access control](Access-Control).
 
-- `_s_expunge(self)`  
-  Useful when you want custom cleanup before deletion or session removal.
+## Writes
 
-### Filtering and querying
+| Method | When to use it |
+| --- | --- |
+| `_s_post(cls, jsonapi_id=None, **params)` | Validate or enrich creation data before delegating to the parent class method |
+| `_s_patch(self, **attributes)` | Validate a partial update or an existing-row upsert |
+| `_s_delete(self)` | Customize deletion while preserving ORM behavior |
 
-- `_s_filter(cls, *filter_args, **filter_kwargs)`  
-  Handles custom `filter=` behavior.
+Keep the parent return value. Raise `ValidationError` for unacceptable input. Use `current_session()` and let the [transaction owner](Transactions-and-Sessions) commit. `_s_expunge()` detaches an instance from the session. Use `_s_delete()` for deletion. See the [PATCH example](HTTP-Methods#customize-a-write).
 
-- `_s_query(cls)`  
-  Override or wrap the base query used for collection access.
+## Fields and responses
 
-- `_s_count(cls)`  
-  Return a custom count if the default count query is too expensive.
-
-### Serialization
-
-- `_s_jsonapi_encode(self)`  
-  Override low-level output generation only when the normal attribute / relationship flow is not enough.
-
-- `_s_jsonapi_attrs(cls)`  
-  Control which attributes are exposed.
-
-- `_s_relationships(cls)` and `_s_relationship_names(cls)`  
-  Control relationship exposure.
-
-- `_s_meta(cls)`  
-  Provide custom `meta` content.
-
-### Permissions and access control
-
-- `_s_check_perm(cls, property_name, permission="r")`  
-  Gate read/write access to attributes and relationships.
-
-### Documentation and examples
-
-- `_s_sample(cls)`
-- `_s_sample_id(cls)`
-- `_s_sample_dict(cls)`
-
-These methods influence generated documentation examples.
-
-## Common class attributes
-
-You will also often set:
-
-- `http_methods`
-- `exclude_attrs`
-- `exclude_rels`
-- `allow_client_generated_ids`
-- `db_commit`
-
-These are the fastest way to shape the public API without overriding methods.
-
-## Recommended strategy
-
-1. Start with declarative settings such as `http_methods`, `exclude_attrs`, and `exclude_rels`.
-2. Add `_s_check_perm` and `_s_filter` next if you need policy or search behavior.
-3. Override `_s_post` or `_s_patch` only when you need custom creation/update workflows.
-4. Override `_s_jsonapi_encode` only as a last resort.
-
-## Keep overrides narrow
-
-Try to preserve the JSON:API contract and let SAFRS keep doing the repetitive work:
-
-- keep SQLAlchemy models authoritative
-- avoid overriding multiple low-level methods when one class attribute is enough
-- prefer small policy hooks over replacing serialization entirely
-
-## Examples to study
-
-- [`examples/mini_examples/ex06_filtering.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex06_filtering.py) for `_s_filter`
-- [`examples/mini_examples/ex16_perm.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex16_perm.py) for `_s_check_perm`
-- [`examples/mini_examples/ex01_to_dict.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex01_to_dict.py) for serialization customization
+- `_s_check_perm(property_name, permission="r")` checks readable and writable fields. `_s_check_instance_access(action)` checks an individual object. See [permissions](Access-Control).
+- Add [`@jsonapi_attr`](JSON-encoding-and-decoding) for a single computed field or override `to_dict(self)` for the attributes object.
+- The class method `_s_meta(cls)` returns a dictionary used for `meta.instance_meta` on instance reads. Review custom metadata for information that should be restricted.
+- `_s_sample_id(cls)` and `_s_sample_dict(cls)` supply static [documentation examples](Custom-Documentation). Return synthetic values that match the public schema.

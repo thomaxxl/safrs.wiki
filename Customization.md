@@ -1,55 +1,18 @@
-# Customization
+# Choose a customization
 
-- Applies to: Flask and FastAPI
-- Best examples: [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py), [`examples/demo_pythonanywhere_com.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_pythonanywhere_com.py)
-- Related pages: [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding), [HTTP Methods and Hooks](HTTP-Methods), [Endpoint Decorators](HTTP-Method-Decorators), [OpenAPI / Swagger Customization](Custom-Documentation)
+| Task | Start with |
+| --- | --- |
+| Restrict routes or hide columns | [Model settings](SAFRSBase#model-settings) |
+| Use an existing database or view | [Map selected columns](Exposing-Existing-Databases) |
+| Add a computed field, input parser or setter | [`@jsonapi_attr`](JSON-encoding-and-decoding) |
+| Store structured values | [Column types](Column-Types) and [PostGIS geometry](Postgis-Geoalchemy2) |
+| Change how a client searches | [Custom filters](JsonApi-filtering#define-a-custom-filter) |
+| Restrict visible rows and totals | [Query scopes](Access-Control#scope-rows-before-counting-them) or [SQL grants](Authorization-Registry) |
+| Control who can call a route | [Flask decorators](HTTP-Method-Decorators) or [FastAPI policies](FastAPI-Authorization) |
+| Validate or modify writes | [HTTP methods and hooks](HTTP-Methods) and [transactions](Transactions-and-Sessions) |
+| Add a named operation | [RPCs](RPC) or [JABase services](Instances-without-a-SQLAlchemy-model) |
+| Add response metadata or change the base collection | [Model hooks](SAFRSBase-Customization) |
+| Change examples, paths or descriptions | [Generated documentation](Custom-Documentation) |
+| Limit request size or adjust loading | [Configuration](Configuration-Reference) and [relationship loading](Performance) |
 
-Use this page as a map to the main customization mechanisms in SAFRS.
-
-## Serialization customization
-
-Use [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding) when you need to:
-
-- override `to_dict`
-- expose computed attributes
-- add writable computed properties with setters
-- document computed attrs with `description`, `default`, `swagger_type`, and `swagger_format`
-- understand read-only vs writable `jsonapi_attr` request behavior
-- hide attributes or relationships
-
-## HTTP methods and hooks
-
-Use [HTTP Methods and Hooks](HTTP-Methods) when you need to:
-
-- restrict allowed CRUD methods with `http_methods`
-- override `_s_post` or `_s_patch`
-- implement hook-style behavior around writes
-
-## Endpoint decorators and auth
-
-Use [Endpoint Decorators](HTTP-Method-Decorators) and [Security and Access Control](Access-Control) when you need:
-
-- decorators on model endpoints
-- relationship-level decorators
-- auth examples
-- permission hooks such as `_s_check_perm`
-
-## OpenAPI / Swagger customization
-
-Use [OpenAPI / Swagger Customization](Custom-Documentation) for:
-
-- custom swagger/openapi fragments
-- docstring-driven docs
-- prefix and dispatch customizations
-
-## Column and relationship exposure
-
-See:
-
-- [Column Types](Column-Types)
-- [Relationships and Includes](Relationships-and-Includes)
-- [Serialization and `jsonapi_attr`](JSON-encoding-and-decoding)
-
-## Configuration
-
-See [Configuration Reference](Configuration-Reference) for pagination limits, relationship toggles, and config strategy.
+After changing a model, check the generated schema and try a read and a write as each supported caller. For relationships, also check access through [includes and relationship URLs](Relationships-and-Includes).

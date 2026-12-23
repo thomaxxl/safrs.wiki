@@ -1,105 +1,43 @@
-# Installation
+# Install SAFRS
 
-- Applies to: Flask and FastAPI
-- Best examples: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py), [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py)
-- Related pages: [Quickstart (Flask)](API-Creation), [Quickstart (FastAPI)](Quickstart-FastAPI), [Examples](Examples)
-
-## Supported Python versions
-
-Current packaging metadata requires Python `>=3.10`.
-
-Source of truth:
-
-- [`pyproject.toml`](https://github.com/thomaxxl/safrs/blob/master/pyproject.toml)
-- [`setup.py`](https://github.com/thomaxxl/safrs/blob/master/setup.py)
-
-## Install from package
+Use Python 3.10 or later. These commands create an isolated environment on macOS or Linux.
 
 ```bash
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
-pip install -U pip
-pip install safrs
+python -m pip install safrs
+python -c "import safrs; print(safrs.__version__)"
 ```
 
-## Editable install from a clone
+The 3.3 examples use APIs such as `session_factory` and `jsonapi_filter_fields`. Check the version printed above before using them. If you have 3.2, see [Upgrading to 3.3](Upgrading-to-3-3).
+
+The standard package includes Flask, Flask-SQLAlchemy and FastAPI with its standard dependencies. You can start with either [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI). Both quickstarts use SQLite. For a different database, install the driver required by your SQLAlchemy connection URL.
+
+## Run the repository examples
+
+The `examples/` directory comes with the source checkout. In an activated environment, run the following commands to use that checkout.
 
 ```bash
 git clone https://github.com/thomaxxl/safrs
 cd safrs
-python -m venv .venv
-source .venv/bin/activate
-pip install -U pip
-pip install -e .
-```
-
-## Flask example dependencies
-
-The core package install is enough for the basic Flask examples:
-
-```bash
+python -m pip install -e .
 python examples/mini_app.py
 ```
 
-If you want the broader example set:
+For the larger [examples](Examples), install their additional requirements as needed.
 
 ```bash
-pip install -r examples/requirements.txt
+python -m pip install -r examples/requirements.txt
 ```
 
-## FastAPI example dependencies
+## Check dependencies
 
-The FastAPI examples require FastAPI and an ASGI server:
+The `flask` and `fastapi` extras overlap with the default installation. The package also lists `all`, `dev` and `test`. If an older installation recipe uses `admin` or `db2api`, check whether your distribution actually provides that extra. This snippet prints the available extras and dependency ranges.
 
-```bash
-pip install "fastapi[standard]" uvicorn
+```python
+from importlib.metadata import metadata
+
+package = metadata("safrs")
+print(package.get_all("Provides-Extra"))
+print(*package.get_all("Requires-Dist"), sep="\n")
 ```
-
-You can then run:
-
-```bash
-python examples/mini_fastapi_app.py
-```
-
-Or:
-
-```bash
-python examples/demo_fastapi.py
-```
-
-## Optional extras and packaging caveat
-
-The current repository metadata is not perfectly aligned:
-
-- `setup.py` defines extras such as `admin`, `db2api`, and `fastapi`
-- `pyproject.toml` currently exposes only `dev` and `test`
-
-Because of that mismatch, this wiki avoids over-promising about published extras. For the examples, prefer the explicit commands shown above.
-
-## Verify the install
-
-Flask:
-
-```bash
-python examples/mini_app.py
-```
-
-Then open the API root and generated docs path shown by the example output.
-
-FastAPI:
-
-```bash
-python examples/mini_fastapi_app.py
-```
-
-Then open:
-
-- `http://127.0.0.1:8000/docs`
-- `http://127.0.0.1:8000/openapi.json`
-- `http://127.0.0.1:8000/swagger.json` (compatibility alias in the example)
-
-## Where to go next
-
-- [Quickstart (Flask)](API-Creation)
-- [Quickstart (FastAPI)](Quickstart-FastAPI)
-- [Examples](Examples)

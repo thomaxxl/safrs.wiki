@@ -1,30 +1,28 @@
-# Troubleshooting
+# Troubleshoot a SAFRS API
 
-- Applies to: Flask and FastAPI
-- Best sources: [`tests/test_fastapi_error_handling.py`](https://github.com/thomaxxl/safrs/blob/master/tests/test_fastapi_error_handling.py), [`tests/test_get_instance_overflow.py`](https://github.com/thomaxxl/safrs/blob/master/tests/test_get_instance_overflow.py), [`tmp/README.md`](https://github.com/thomaxxl/safrs/blob/master/tmp/README.md)
-- Related pages: [Installation](Installation), [Content Types and Errors](Content-Types-and-Errors), [Debug Logs](Debug-Logs)
+Start with a GET of the collection and a single known ID. Add filters, includes and fieldsets one at a time. Use `curl -i` to inspect headers and status. Add `-g` for literal square brackets or use `-G --data-urlencode` for query values.
 
-## Common startup problems
+## Startup and routes
 
-- missing FastAPI or uvicorn dependencies for FastAPI examples
-- running the wrong example without its extra dependencies
-- stale assumptions about docs paths (`/docs`, `/openapi.json`, `/swagger.json`)
+| Symptom | Check |
+| --- | --- |
+| Import fails or a keyword is unknown | Check the active Python environment and [installed SAFRS version](Installation). Use [3.3 options](Upgrading-to-3-3) only with a matching package |
+| Model absent from docs | Call `api.expose_object(Model)` before serving requests. On Flask use the app context. Reload the generated [schema](Custom-Documentation) |
+| Collection returns 404 | Check the prefix and table name. The quickstarts expose `/api/Users/` with resource type `User` |
+| Wrong database or missing session | Bind `app_db` explicitly, use `current_session()` and check [session ownership](Transactions-and-Sessions) |
+| Browser fails but curl works | Inspect the OPTIONS preflight, origin and allowed headers in [CORS](CORS) |
 
-## Common request problems
+## Unexpected responses
 
-- `415 Unsupported Media Type`
-- `400` validation failures
-- `422` request-shape validation failures in FastAPI
-- `409` relationship or constraint conflicts
+| Symptom | Check |
+| --- | --- |
+| POST succeeds but an update is absent | Check [upsert settings](HTTP-Methods), client-generated IDs and manual transaction ownership |
+| Write rejected after the handler ran | Authorize the returned representation. Check commit errors and [grants](Authorization-Registry) |
+| A resource PATCH with relationships fails | Remove unchanged linkage and use [relationship PATCH](Relationships-and-Includes#resource-patch-and-relationship-patch) to change membership |
+| Related data looks empty | Request `include=books` or fetch `/Users/1/books` under your API prefix. Check target visibility and paging |
+| An include works but the relationship URL returns 400 | On Flask with SQLite, check for [a dynamic relationship with a default order](Performance#dynamic-collections) |
+| Count differs from the number on screen | Check [which total the route returns](Sorting-Pagination-and-Sparse-Fieldsets#interpret-counts), `links.next` and the [row scope](Access-Control) |
+| Filter rejected | Check typed values, readable mapped fields and [custom filter declarations](JsonApi-filtering) |
+| A large request fails | Check [body, nesting, include and batch limits](Configuration-Reference#request-limits) |
 
-## Integer overflow on ids
-
-The test suite explicitly covers integer-overflow handling for ids. If you see failures around oversized ids, treat them as validation issues rather than silent coercions.
-
-## If docs do not show newly exposed models
-
-In dynamic setups, schema caches can matter. The FastAPI adapter explicitly resets `app.openapi_schema` after route registration; if your docs still look stale, verify when the models were exposed.
-
-## Logging tips
-
-Use server-side logs for debugging details and keep client-facing error payloads JSON:API-shaped and production-safe.
+For other failures, look up the [status code](Content-Types-and-Errors) and review [server logs](Debug-Logs).

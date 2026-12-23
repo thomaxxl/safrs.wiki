@@ -1,37 +1,43 @@
-# Endpoint Decorators
+# Protect Flask endpoints
 
-- Applies to: Flask primarily; FastAPI uses dependencies and middleware patterns instead
-- Best examples: [`examples/authentication/demo_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py), [`examples/authentication/demo_post_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py)
-- Related pages: [Security and Access Control](Access-Control), [HTTP Methods and Hooks](HTTP-Methods)
+In the [Flask quickstart](API-Creation), have your authentication middleware set `g.can_read` and `g.can_edit` before dispatch. The following example denies requests when the corresponding flag is absent. Add the decorator before constructing the API and replace the original registration.
 
-## What decorators are for
+```python
+from functools import wraps
+from flask import abort, g
 
-Decorators let you add cross-cutting behavior to SAFRS endpoints, for example:
 
-- authentication
-- authorization
-- logging
-- request shaping
+def require(flag):
+    def decorate(view):
+        @wraps(view)
+        def checked(*args, **kwargs):
+            if not getattr(g, flag, False):
+                abort(403)
+            return view(*args, **kwargs)
+        return checked
+    return decorate
 
-## Model-level decorators
 
-Flask SAFRS can use model-level decorator lists such as:
+reader = require("can_read")
+editor = require("can_edit")
 
-- `decorators`
-- `custom_decorators`
+with app.app_context():
+    api = SafrsApi(app, app_db=db, prefix="/api", docs_decorators=[reader])
+    api.expose_object(User, method_decorators={
+        "get": [reader],
+        "post": [editor],
+        "patch": [editor],
+        "delete": [editor],
+    })
+```
 
-These are commonly used in the authentication examples.
+Keep the quickstart's database initialization and seeding. An editor needs read access to receive a created or updated resource. The example uses `docs_decorators` to restrict Swagger UI and the schema even when debugging.
 
-## Relationship-level decorators
+## Choose a decorator
 
-Relationship routes can also have their own decorator and method controls.
+- Pass a list to `method_decorators` to apply the same checks to all methods, or use lowercase keys as above. HEAD falls back to GET unless you specify `"head"`.
+- For an existing-row POST [upsert](HTTP-Methods), the POST check runs and SAFRS also checks `"upsert"` or its `"patch"` fallback. Keep access checks safe to run when the original HTTP verb differs from the operation being authorized.
+- Model `decorators` and `custom_decorators` can wrap generated endpoints. A relationship can have its own decorators and allowed methods. Check permissions on the target model too, including access through includes.
+- Pass a synchronous `response_authorizer=check_row` to `api.expose_object` for returned objects. The callback receives `(model, instance, request)`. Returning `False` denies the response. Use a [query scope](Access-Control#scope-rows-before-counting-them) to omit rows before pagination.
 
-## FastAPI note
-
-The FastAPI adapter does not implement Flask `method_decorators`. Use FastAPI-native dependencies and middleware instead.
-
-## Examples
-
-- [`examples/authentication/demo_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_auth.py)
-- [`examples/authentication/demo_jwt.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_jwt.py)
-- [`examples/authentication/demo_post_auth.py`](https://github.com/thomaxxl/safrs/blob/master/examples/authentication/demo_post_auth.py)
+For FastAPI use [operation dependencies](FastAPI-Authorization).

@@ -1,67 +1,54 @@
-# SAFRSBase
+# Map a resource with SAFRSBase
 
-- Applies to: Flask and FastAPI
-- Best sources: [`safrs/base.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/base.py), [`safrs/jabase.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/jabase.py)
-- Related pages: [Customization](Customization), [SAFRSBase Customization](SAFRSBase-Customization), [JSON:API Basics](API-Functionality)
+Put `SAFRSBase` before your SQLAlchemy base in the inheritance list. Define a primary key and call `api.expose_object(Model)` after configuring your mappings. Use `db.Model` with [Flask](API-Creation) or a declarative base with [FastAPI](Quickstart-FastAPI).
 
-`SAFRSBase` is the main model mixin that turns a SQLAlchemy model into a JSON:API resource.
-
-In most SAFRS applications, your model classes inherit from both `SAFRSBase` and `db.Model`:
+This Flask resource exposes a read-only directory. The API omits `internal_note`.
 
 ```python
 class User(SAFRSBase, db.Model):
     __tablename__ = "Users"
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, default="")
+    name = db.Column(db.String, nullable=False)
+    internal_note = db.Column(db.String)
+
+    http_methods = {"GET"}
+    exclude_attrs = ["internal_note"]
 ```
 
-Once the model is exposed through `SAFRSAPI` or `SafrsFastAPI`, SAFRS uses `SAFRSBase` to:
+## Names and identifiers
 
-- derive the JSON:API resource type and id
-- serialize attributes and relationships
-- create objects from POST payloads
-- update objects from PATCH payloads
-- discover `@jsonapi_rpc` methods
-- generate sample data for API documentation
+| Model value | Default | Example |
+| --- | --- | --- |
+| `_s_collection_name` | `__tablename__`, falling back to class name | `/api/Users/` |
+| `_s_type` | Class name | `"type": "User"` |
+| `instance.jsonapi_id` | String derived from the primary key | `"id": "1"` |
 
-## Commonly used capabilities
+The resource members `type` and `id` are reserved. A mapped attribute named `type` appears as `Type`. For an existing schema, you can also [map the column to another Python name](Exposing-Existing-Databases).
 
-- `_s_post(...)` handles object creation
-- `_s_patch(...)` handles updates
-- `_s_filter(...)` lets you customize filtering
-- `_s_check_perm(...)` can gate read/write access
-- `_s_count()` can override expensive collection counts
-- `_s_meta()` can add resource metadata
-- `_s_get_jsonapi_rpc_methods()` discovers custom RPC endpoints
+For composite keys, SAFRS joins key values with `_` by default. Choose a delimiter that cannot occur in the component values. Use the returned identifier as a single string in URLs, linkage and PATCH bodies. The optional [authorization registry](Authorization-Registry) requires a single-column key.
 
-## Important class-level settings
+## Model settings
 
-Common attributes that applications override include:
+Set these attributes directly on the class before exposure.
 
-- `http_methods`
-- `exclude_attrs`
-- `exclude_rels`
-- `allow_client_generated_ids`
-- `db_commit`
+| Setting | Use |
+| --- | --- |
+| `http_methods` | Allow selected [HTTP methods](HTTP-Methods). Review related routes and RPCs separately |
+| `exclude_attrs` and `exclude_rels` | Omit named attributes or relationships from the normal resource representation |
+| `allow_client_generated_ids` | Enable client-assigned IDs. Defaults to `False` |
+| `db_commit` | Enable automatic commits. Defaults to `True`. See [transaction ownership](Transactions-and-Sessions) |
 
-These shape what the generated API exposes, but the exact behavior still depends on the active Flask or FastAPI adapter.
+For additional options, define a nested `SAFRSConfig` or use a dictionary such as `__safrs_config__ = {"upsert": False}` inside the model. Inspect `User.safrs_config` for the resolved values.
 
-## Relationship and serialization behavior
+```python
+class SAFRSConfig:
+    upsert = False
+    allow_add_rels = False
+```
 
-`SAFRSBase` inspects the SQLAlchemy mapper to determine:
+- `expose=True` allows registration. Setting it to `False` makes the adapter refuse exposure.
+- `upsert=True` permits an existing-row update on POST when client IDs are enabled. See [upserts](HTTP-Methods#client-generated-ids-and-upserts).
+- `allow_add_rels=True` allows relationship input during creation, subject to permissions. Use [dedicated routes](Relationships-and-Includes) for subsequent membership changes.
+- `pk_delimiter="_"` separates composite key components. `url_root` controls the base for generated model links where used. Set the adapter's `prefix` to change routes.
 
-- which columns become JSON:API attributes
-- which relationships become JSON:API relationships
-- how identifiers are built from primary keys
-
-That means most customization starts at the SQLAlchemy model layer, not in the API router.
-
-## When to use JABase instead
-
-If you want JSON:API resources without a normal SQLAlchemy table-backed model, look at [`safrs/jabase.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/jabase.py) and [Instances without a SQLAlchemy model](Instances-without-a-SQLAlchemy-model).
-
-## Read next
-
-- [SAFRSBase Customization](SAFRSBase-Customization) for override points
-- [JSON Encoding and Decoding](JSON-encoding-and-decoding) for serialization patterns
-- [Access Control](Access-Control) for permission hooks
+See [model hooks](SAFRSBase-Customization), [existing tables](Exposing-Existing-Databases) or [services without a mapped table](Instances-without-a-SQLAlchemy-model).

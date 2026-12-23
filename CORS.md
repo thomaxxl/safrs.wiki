@@ -1,23 +1,45 @@
-# CORS
+# Allow a browser client on another origin
 
-- Applies to: Flask and FastAPI
-- Best examples: [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py), [`examples/docker_sqlite_demo/demo_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/docker_sqlite_demo/demo_app.py)
-- Related pages: [Security and Access Control](Access-Control), [Docker / Deployment](Docker)
-
-## Where CORS can be handled
-
-- framework middleware or extensions
-- reverse proxies
-- response-level header handling
+A frontend at `http://localhost:5173` needs permission to call a SAFRS API on another port or host. Configure CORS in one place, either the application or its proxy. Replace the example origin with the frontend's exact scheme, host and port.
 
 ## Flask
 
-Flask examples in the repository use `Flask-Cors` to enable API CORS behavior.
+Add Flask-Cors after creating the Flask app in the [quickstart](API-Creation).
+
+```python
+from flask_cors import CORS
+
+CORS(
+    app,
+    resources={r"/api/.*": {"origins": ["http://localhost:5173"]}},
+    allow_headers=["Content-Type", "Authorization"],
+    expose_headers=["Location"],
+)
+```
 
 ## FastAPI
 
-The FastAPI demo uses `CORSMiddleware`.
+Install the middleware on the [FastAPI app](Quickstart-FastAPI) before serving requests.
 
-## Recommended default
+```python
+from fastapi.middleware.cors import CORSMiddleware
 
-Enable CORS as close to the application boundary as possible, and keep production policies narrower than local development defaults.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
+    expose_headers=["Location"],
+)
+```
+
+## Check the preflight
+
+```bash
+curl -i -X OPTIONS "$API/Users/1/" \
+  -H 'Origin: http://localhost:5173' \
+  -H 'Access-Control-Request-Method: PATCH' \
+  -H 'Access-Control-Request-Headers: content-type,authorization'
+```
+
+Check that the response permits the origin, method and headers. If you use cookies, configure credentials on both client and server and keep the allowed origins explicit. Apply [authentication and permissions](Access-Control) to the actual requests.

@@ -1,26 +1,39 @@
-# Performance
+# Load related records efficiently
 
-- Applies to: Flask and FastAPI
-- Best sources: [`safrs/config.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/config.py), [`safrs/request.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/request.py)
-- Related pages: [Sorting, Pagination, and Sparse Fieldsets](Sorting-Pagination-and-Sparse-Fieldsets), [Relationships and Includes](Relationships-and-Includes)
+## Choose the request shape
 
-## Practical cost centers
+To browse one user's books, page the relationship. To show several users with a preview of their books, limit the included collection per user.
 
-The most common SAFRS performance costs come from:
+```http
+GET /api/Users/1/books?sort=id&page[offset]=5&page[limit]=5
+GET /api/Users/?sort=id&page[limit]=25&include=books&page[books][limit]=5
+```
 
-- large collections
-- deep `include=...` trees
-- high default page sizes
-- expensive count operations
+The second request returns at most 25 users and five books per user. An ordinary SQLAlchemy collection can still load all matching books before serialization. Use a dedicated [relationship URL](Relationships-and-Includes) when only one collection needs paging. Use [sparse fieldsets](Sorting-Pagination-and-Sparse-Fieldsets) to reduce response size. These do not guarantee that the database skips the omitted columns.
 
-## Tuning checklist
+## Choose a relationship loader
 
-- keep pagination limits sane
-- avoid very broad includes on large collections
-- hide or disable relationships you do not need
-- use sparse fieldsets to reduce payload size
-- review `DEFAULT_PAGE_LIMIT`, `MAX_PAGE_LIMIT`, and `ENABLE_RELATIONSHIPS`
+Keep `OPTIMIZED_LOADING=True` for the include planner. Set `RELATIONSHIP_LOAD_STRATEGY` before configuring the API.
 
-## SQLite and demo note
+| Strategy | When to try it | Tradeoff |
+| --- | --- | --- |
+| `"joined"` (default) | To-one relations or small collections | Fewer round trips, but joining several collections can multiply rows |
+| `"selectin"` | Multiple collections | Separate queries avoid large join results |
+| `"auto"` | Mixed to-one and to-many paths | Joins scalar relationships and uses select-in loading for eligible collections |
 
-If you are testing with SQLite demo setups, remember that concurrency and write-heavy behavior can look different from production databases.
+For Flask, set `app.config["RELATIONSHIP_LOAD_STRATEGY"] = "auto"`. For standalone FastAPI, set `safrs.SAFRS.RELATIONSHIP_LOAD_STRATEGY = "auto"`. Clients cannot select the loader through a query parameter.
+
+The planner respects special loader modes. Composite keys can require a joined fallback when the database cannot handle tuple membership.
+
+## Dynamic collections
+
+For existing `lazy="dynamic"` one-to-many mappings, `DYNAMIC_INCLUDE_BATCHING=True` lets SAFRS fetch eligible pages for multiple parents together. This requires a compatible join and database window functions. Complex joins, custom scopes or access checks can require per-parent reads. Set the switch to `False` to compare the two paths with your data.
+
+On Flask with SQLite, combining `lazy="dynamic"` with a relationship-level `order_by` can cause a relationship GET to return `400` even when the include succeeds. Keep the [quickstart mapping](Relationships-and-Includes#add-books-to-the-quickstart) for an ordered list. If you need a dynamic collection, omit the mapping's `order_by` and request `GET /api/Users/1/books?sort=title,id` for a stable order on that route.
+
+## Diagnose an expensive request
+
+- Compare the same filters, page, order and caller with and without each include. Inspect SQL statements, loaded ORM objects and response bytes.
+- Look for computed getters that execute a query for every returned row. Avoid loading entire collections to calculate a single summary.
+- Apply row visibility in [the database query](Access-Control) before counting. Inspect the count and sorted page queries separately when choosing indexes.
+- Check empty and large collections. Verify the same IDs, order, totals, links and permissions after changing loaders.

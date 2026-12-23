@@ -1,66 +1,45 @@
-# JSON:API Basics
+# Read and write resources
 
-- Applies to: Flask and FastAPI
-- Best examples: [`README.md`](https://github.com/thomaxxl/safrs/blob/master/README.md), [`examples/demo_relationship.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_relationship.py)
-- Related pages: [Relationships and Includes](Relationships-and-Includes), [Filtering](JsonApi-filtering), [Sorting, Pagination, and Sparse Fieldsets](Sorting-Pagination-and-Sparse-Fieldsets), [Content Types and Errors](Content-Types-and-Errors)
+Both quickstarts expose `class User` with `__tablename__ = "Users"`. The collection URL uses the table name. The JSON:API `type` defaults to the class name. Treat each `id` as an opaque string, including numeric and composite keys.
 
-## What SAFRS exposes for each model
+Set `API` as shown in the [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI) quickstart. The examples below use a fresh database with one user.
 
-For each exposed SQLAlchemy model, SAFRS creates:
+## Create and fetch a user
 
-- a collection endpoint
-- an instance endpoint
-- relationship endpoints
-- OpenAPI / Swagger documentation for the generated operations
+```bash
+curl -i "$API/Users/" \
+  -H 'Content-Type: application/vnd.api+json' \
+  -d '{"data":{"type":"User","attributes":{"name":"Lin"}}}'
+```
 
-## CRUD summary
+A new row normally returns `201`. Use the returned `data.id` or `Location` header. The following requests assume the new ID is `"2"`.
 
-Typical resource behavior includes:
+```bash
+curl -sS "$API/Users/2/"
+curl -sS -G "$API/Users/" --data-urlencode 'filter[name]=Lin' --data-urlencode 'sort=id'
+```
 
-- `GET /Collection`
-- `POST /Collection`
-- `GET /Collection/{id}`
-- `PATCH /Collection/{id}`
-- `DELETE /Collection/{id}`
+A single GET returns an object under `data`. A collection GET returns an array. Follow `links.next` when present. See [filtering](JsonApi-filtering) and [pagination](Sorting-Pagination-and-Sparse-Fieldsets).
 
-Actual allowed methods can be narrowed with `Model.http_methods`.
+## Change a field or delete the user
 
-## Relationship summary
+```bash
+curl -i -X PATCH "$API/Users/2/" \
+  -H 'Content-Type: application/vnd.api+json' \
+  -d '{"data":{"type":"User","id":"2","attributes":{"name":"Lin Chen"}}}'
+curl -i -X DELETE "$API/Users/2/"
+```
 
-Relationships get their own endpoints. SAFRS distinguishes:
+Send the matching type and ID, and include only attributes you want to change. Omit `relationships` when editing attributes. To change linkage, use the [relationship endpoint](Relationships-and-Includes#change-a-relationship).
 
-- to-one relationships
-- to-many relationships
+## Choose the endpoint
 
-Relationship mutation methods depend on the relationship type and whether the parent model allows writes. See [Relationships and Includes](Relationships-and-Includes).
+| Task | Method and path |
+| --- | --- |
+| List or create | `GET` or `POST /Users/` |
+| Read, update or delete one row | `GET`, `PATCH` or `DELETE /Users/{id}/` |
+| Browse books belonging to the user | `GET /Users/{id}/books` |
+| Fetch the user and books together | `GET /Users/{id}/?include=books` |
+| Submit several new users | [`POST /Users/` with an array](Bulk-Requests) |
 
-## Query parameter families
-
-Collection and relationship reads commonly use:
-
-- `include`
-- `filter`
-- `filter[attribute]`
-- `sort`
-- `page[...]`
-- `fields[TYPE]`
-- `exclude`
-
-These are documented in more detail on the dedicated pages:
-
-- [Filtering](JsonApi-filtering)
-- [Sorting, Pagination, and Sparse Fieldsets](Sorting-Pagination-and-Sparse-Fieldsets)
-
-## Status codes and error summary
-
-Common responses include:
-
-- `200` for successful reads and updates
-- `201` for creates
-- `400` for invalid requests and validation failures
-- `404` for missing resources
-- `409` for relationship or constraint conflicts
-- `415` for unsupported media types
-- `422` for request-shape validation in the FastAPI adapter
-
-Error responses are documented in [Content Types and Errors](Content-Types-and-Errors).
+The last two book examples require a mapped `books` relationship. Actual routes depend on [allowed methods](HTTP-Methods) and [access control](Access-Control). For applications using client-generated IDs, check [POST upsert behavior](HTTP-Methods#client-generated-ids-and-upserts) before retrying a create.

@@ -1,23 +1,20 @@
-# Debug Logs
+# Diagnose requests with logs
 
-- Applies to: Flask and FastAPI
-- Best sources: [`safrs/config.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/config.py), [`safrs/errors.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/errors.py)
-- Related pages: [Troubleshooting](Troubleshooting), [Content Types and Errors](Content-Types-and-Errors)
+Set `LOGLEVEL` before importing SAFRS. For example, run the [Flask quickstart](API-Creation) locally with verbose logging.
 
-## Why log detail matters
+```bash
+LOGLEVEL=DEBUG python -m flask --app flask_app run --port 5000
+```
 
-Verbose logs are useful during development, but they can expose sensitive details in production.
+Named levels include `DEBUG`, `INFO`, `WARNING`, `ERROR` and `CRITICAL`. Flask debug settings can also enable verbose logging. Change the SAFRS logger directly after initialization when needed.
 
-## Debug vs production behavior
+```python
+import logging
+import safrs
 
-SAFRS error handling uses log-level driven debug behavior. In debug mode, errors may include more detail. In non-debug mode, client-visible messages are intentionally reduced.
+safrs.log.setLevel(logging.INFO)
+```
 
-## Where to configure it
+Reproduce the request with a small payload and correlate the method, URL, status and request ID with application logs. Omit credentials, request bodies and sensitive query values from shared reports.
 
-Use application logging configuration and deployment log levels rather than relying on ad hoc prints.
-
-## Practical guidance
-
-- keep verbose tracebacks for local development
-- avoid exposing internals to clients in production
-- log server-side details that operators need, while returning JSON:API error documents to clients
+SAFRS redacts many framework errors even at DEBUG. Changing the log level does not make configured [documentation protection](Custom-Documentation) public. Your own exception messages, SQL logging, server tracebacks and middleware can still reveal data. Return only [public error details](Content-Types-and-Errors) to clients.

@@ -1,26 +1,28 @@
-# Stateless Endpoints / JABase
+# Expose a service with JABase
 
-- Applies to: Flask-first examples; concepts also matter for broader SAFRS usage
-- Best examples: [`examples/demo_stateless.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_stateless.py), [`examples/mini_examples/ex09_stateless.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex09_stateless.py), [`examples/mini_examples/ex10_jabase.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex10_jabase.py)
-- Related pages: [RPC](RPC), [Examples](Examples)
+For a Flask service that has no mapped table, use `JABase` and a static [RPC](RPC). Add this class to the [Flask quickstart](API-Creation) before constructing the API.
 
-## When to use this
+```python
+from safrs import JABase, ValidationError, jsonapi_rpc
 
-Use these patterns when you want a SAFRS-style endpoint without a normal SQLAlchemy model behind it.
 
-## Two common paths
+class TextService(JABase):
+    @staticmethod
+    @jsonapi_rpc(http_methods=["POST"], valid_jsonapi=False)
+    def clean(text):
+        if not isinstance(text, str):
+            raise ValidationError("Expected a string")
+        return {"text": text.strip()}
+```
 
-- stateless SAFRSBase-style objects
-- `JABase`
+Add `api.expose_object(TextService)` alongside the other registration inside the app context. This method accepts a plain JSON object.
 
-## `JABase`
+```bash
+curl -sS "$API/TextService/clean" \
+  -H 'Content-Type: application/json' \
+  -d '{"text":"  Ada  "}'
+```
 
-`JABase` is useful for service-style endpoints and RPC-heavy use cases.
+Expect `{"text":"Ada"}`. Your application handles input validation, permissions and any persistence. Use [SAFRSBase](SAFRSBase) with a mapped table when you need database-backed collections, filters and relationships.
 
-Example:
-
-- [`examples/mini_examples/ex10_jabase.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex10_jabase.py)
-
-## Caveat
-
-These patterns are more advanced than the standard SQLAlchemy model workflow. Use the regular SAFRSBase + SQLAlchemy path unless you specifically need stateless behavior.
+See the [standalone JABase example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex10_jabase.py).

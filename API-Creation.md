@@ -1,82 +1,50 @@
-# Quickstart (Flask)
+# Quickstart with Flask
 
-- Applies to: Flask
-- Best example: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py)
-- Related pages: [Installation](Installation), [Quickstart (FastAPI)](Quickstart-FastAPI), [Relationships and Includes](Relationships-and-Includes)
-
-## What this page covers
-
-This page shows the smallest Flask + SQLAlchemy + SAFRS app that exposes one model as a JSON:API resource.
-
-## Minimal model
-
-The classic SAFRS pattern is:
-
-1. create a Flask app,
-2. initialize `SQLAlchemy`,
-3. define models that inherit both `SAFRSBase` and the SQLAlchemy model base,
-4. create a `SafrsApi`,
-5. call `api.expose_object(Model)`.
-
-Example based on [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py):
+After [installing SAFRS](Installation), save this as `flask_app.py`. It exposes a `User` model at `/api/Users/` and creates a sample row in an in-memory SQLite database. Restarting the process resets the example.
 
 ```python
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from safrs import SAFRSBase, SafrsApi
 
-db = SQLAlchemy()
+app = Flask(__name__)
+app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite://"
+db = SQLAlchemy(app)
 
 
 class User(SAFRSBase, db.Model):
     __tablename__ = "Users"
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String)
-    email = db.Column(db.String)
+    name = db.Column(db.String, nullable=False)
 
 
-def create_app(host="127.0.0.1"):
-    app = Flask("demo_app")
-    app.config.update(SQLALCHEMY_DATABASE_URI="sqlite:///")
-    db.init_app(app)
-    with app.app_context():
-        db.create_all()
-        api = SafrsApi(app, host=host, port=5000, prefix="")
-        api.expose_object(User)
-        User(name="test", email="email@x.org")
-    return app
+with app.app_context():
+    db.create_all()
+    api = SafrsApi(app, app_db=db, prefix="/api", host="127.0.0.1", port=5000)
+    api.expose_object(User)
+    db.session.add(User(name="Ada"))
+    db.session.commit()
 ```
 
-## What `api.expose_object(User)` does
-
-Exposing a model creates the resource URLs and documentation for that model. At a minimum this includes:
-
-- a collection endpoint for `Users`
-- an instance endpoint for `Users/{id}`
-- generated documentation for the resource and its methods
-
-## Run the app
+Start the local server from the directory containing the file.
 
 ```bash
-python examples/mini_app.py
+python -m flask --app flask_app run --port 5000
 ```
 
-## Open the generated API
+Open [Swagger UI](http://127.0.0.1:5000/api/) or the [Swagger document](http://127.0.0.1:5000/api/swagger.json). In a second terminal, set the API base URL and fetch the first user.
 
-The example prints the API base URL on startup. SAFRS Flask also generates Swagger/OpenAPI documentation for the exposed resources.
+```bash
+export API=http://127.0.0.1:5000/api
+curl -sS "$API/Users/1/"
+```
 
-If you want a slightly richer example that includes relationships, open:
+The collection path uses `Users` from `__tablename__`. The resource in `data` has `type` equal to `User` and a string `id` of `"1"`. Try [writing a record](API-Functionality) or [adding books to the model](Relationships-and-Includes).
 
-- [`examples/demo_relationship.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_relationship.py)
+## Use your own app
 
-## Important notes
+Initialize Flask-SQLAlchemy first. Register public models inside the app context and set [configuration](Configuration-Reference) before constructing `SafrsApi`. Flask also supports `api.expose(User, Book)` to register several models with the same options. Use separate calls for different access rules.
 
-- Models should inherit both `SAFRSBase` and the SQLAlchemy model base.
-- Underscore-prefixed attributes are not part of the normal public JSON:API surface.
-- `db_commit` and hook customization exist, but they are advanced topics. See [HTTP Methods and Hooks](HTTP-Methods) and [Customization](Customization).
+Use migrations for persistent tables. `create_all()` creates missing tables and leaves existing columns unchanged. See [existing databases and binds](Exposing-Existing-Databases) for an application with an established schema.
 
-## Next steps
-
-- [Relationships and Includes](Relationships-and-Includes)
-- [Filtering](JsonApi-filtering)
-- [Customization](Customization)
+The sample routes and documentation are public. See [Flask access control](HTTP-Method-Decorators) to restrict them and [transactions](Transactions-and-Sessions) for request writes.

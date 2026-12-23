@@ -1,83 +1,55 @@
-# Sorting, Pagination, and Sparse Fieldsets
+# Sort, page and select fields
 
-- Applies to: Flask and FastAPI
-- Best sources: [`safrs/request.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/request.py), [`safrs/jsonapi_context.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/jsonapi_context.py), [`tests/test_fastapi_parity_semantics.py`](https://github.com/thomaxxl/safrs/blob/master/tests/test_fastapi_parity_semantics.py)
-- Related pages: [Filtering](JsonApi-filtering), [Content Types and Errors](Content-Types-and-Errors), [Configuration Reference](Configuration-Reference)
+## Sort records
 
-## Sorting
+Use a comma-separated list. Prefix descending fields with `-`. Include a unique tie breaker such as `id` for stable pages.
 
-Use `sort=` with one or more fields:
-
-- `sort=name`
-- `sort=name,-created`
-
-The FastAPI parity tests also assert multi-field sorting and the default fallback sort order by `id` when no explicit sort is provided.
-
-## Offset / limit pagination
-
-Use:
-
-- `page[offset]`
-- `page[limit]`
-
-Example:
-
-```text
-GET /Orders?page[offset]=20&page[limit]=10
+```http
+GET /api/Users/?sort=name,-id
 ```
 
-## Number / size pagination
+Use readable, filterable columns. A custom per-row field permission check can prevent sorting on fields other than `id`. Validate sort choices in the client. An unknown sort can fail on Flask and be ignored on FastAPI.
 
-SAFRS also supports:
+## Page a collection
 
-- `page[number]`
-- `page[size]`
+These requests both ask for the second page of five rows.
 
-These are translated to offset/limit internally.
-
-Example:
-
-```text
-GET /Orders?page[number]=2&page[size]=5
+```http
+GET /api/Users/?sort=id&page[offset]=5&page[limit]=5
+GET /api/Users/?sort=id&page[number]=2&page[size]=5
 ```
 
-That means “page 2 with 5 items per page”, which starts at offset 5.
+Offsets start at zero and page numbers start at one. Use one style at a time and send positive sizes. Invalid numbered pages fall back to the first page. A valid limit survives an invalid size. The default page size is 250 and the default maximum is 1,000. See [configuration](Configuration-Reference).
 
-## Relationship pagination
+**Follow `links.next` until it is absent.** Resolve relative links against the API origin. Generated links use offset and limit even when you started with number and size. They retain the other query options and the parent path on relationship routes.
 
-Relationship collections support relationship-scoped page parameters:
+## Interpret counts
 
-- `page[items][limit]`
-- `page[items][offset]`
-- `page[items][number]`
-- `page[items][size]`
+Count the entries in `data` for the number of records on this page. The meaning of `meta.count` and `meta.total` depends on the route.
 
-The exact relationship name replaces `items`.
+| Route | Both metadata values describe |
+| --- | --- |
+| Main collection on either adapter, such as `/api/Books/` | All visible matches before paging |
+| FastAPI to-many relationship | All visible matching members before paging |
+| Flask to-many relationship with an ordinary list, including the quickstart | Members returned on the current page |
+| Flask dynamic relationship or registry-protected target queried through SQL | All visible matching members before paging |
 
-## Sparse fieldsets
+For example, with three matching books and `page[limit]=1`, the Flask quickstart can return `meta.total=1` alongside a valid `links.next`. Use the link to fetch the second book.
 
-Use `fields[TYPE]=...` to restrict the serialized attributes for a type:
+## Page an included collection
 
-```text
-GET /Order?fields[Order]=Id,ShipName
+```http
+GET /api/Users/?include=books&page[limit]=10&page[books][number]=2&page[books][size]=3
 ```
 
-## `exclude`
+This returns up to ten users with books four through six for each user. The included page starts at offset zero unless the relationship has its own paging parameters. Its default limit comes from the main page. The parent offset does not move the child's page.
 
-SAFRS also recognizes `exclude` for excluding named relationships from include-heavy responses.
+Use `page[books][offset]` and `page[books][limit]` to override the corresponding numbered values independently. An explicit offset of zero selects the start. Use the relationship name at each level, as in [nested includes](Relationships-and-Includes#limit-included-collections).
 
-Example:
+## Select attributes
 
-```text
-GET /Order?include=Customer,Employee&exclude=Orders
+```http
+GET /api/Users/?fields[User]=name&include=books&fields[Book]=title
 ```
 
-## Config interaction
-
-Pagination behavior is shaped by configuration such as:
-
-- `DEFAULT_PAGE_LIMIT`
-- `MAX_PAGE_LIMIT`
-- `MAX_PAGE_OFFSET`
-
-See [Configuration Reference](Configuration-Reference).
+Use the resource type for each fieldset. An empty fieldset can return all readable attributes. Relationship entries can remain present when omitted from the list. Use `exclude=books` to omit a named relationship from serialization where needed. For access restrictions use [field permissions](Access-Control).

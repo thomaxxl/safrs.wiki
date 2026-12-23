@@ -1,40 +1,28 @@
-# SAFRS
+# Build an API with SAFRS
 
-SAFRS exposes SQLAlchemy models as a JSON:API service and generates API documentation for the exposed resources.
+SAFRS exposes SQLAlchemy models as JSON:API resources. Define your models and relationships, then call `api.expose_object(Model)` for each public resource. The generated API includes CRUD routes, query parameters and interactive documentation.
 
-- Applies to: Flask and FastAPI
-- Simple examples: [`examples/mini_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_app.py), [`examples/mini_fastapi_app.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_fastapi_app.py)
-- Related pages: [Installation](Installation), [Quickstart (Flask)](API-Creation), [Quickstart (FastAPI)](Quickstart-FastAPI), [Examples](Examples)
+This guide covers SAFRS 3.3. See [Upgrading from 3.2](Upgrading-to-3-3) for changes that affect existing applications.
 
-## Choose your path
+## Get started
 
-- Start with [Quickstart (Flask)](API-Creation) if you want to use Flask.
-- Start with [Quickstart (FastAPI)](Quickstart-FastAPI) if you want the experimental FastAPI adapter and FastAPI-native docs.
+1. [Install SAFRS](Installation) and choose [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI). The FastAPI adapter is experimental.
+2. [Create, fetch and edit a record](API-Functionality) using the same sample model on either adapter.
+3. [Add a relationship](Relationships-and-Includes) and fetch related records in one request.
 
-## Core topics
+## Choose a feature
 
-- [JSON:API Basics](API-Functionality) for the endpoint model SAFRS creates for each exposed resource.
-- [Relationships and Includes](Relationships-and-Includes) for relationship URLs, `include`, and hidden relationships.
-- [Filtering](JsonApi-filtering) for `filter[attribute]`, JSON `filter=...`, and customization hooks.
-- [Sorting, Pagination, and Sparse Fieldsets](Sorting-Pagination-and-Sparse-Fieldsets) for `sort`, `page[...]`, `fields[...]`, and `exclude`.
-- [Content Types and Errors](Content-Types-and-Errors) for JSON:API media types, error envelopes, and common status codes.
-- [Bulk Requests](Bulk-Requests) for collection requests that send multiple resource objects in one payload.
+| I want to… | Use |
+| --- | --- |
+| Browse rows or expose a read-only view | [Mapped models](SAFRSBase) and [existing tables](Exposing-Existing-Databases) |
+| Search records and follow page links | [Filters](JsonApi-filtering), [sorting and pagination](Sorting-Pagination-and-Sparse-Fieldsets) |
+| Fetch a related collection efficiently | [Relationship routes and includes](Relationships-and-Includes), [loading strategies](Performance) |
+| Add a computed field or accept a write-only value | [`@jsonapi_attr`](JSON-encoding-and-decoding) |
+| Run a named action on a resource or collection | [`@jsonapi_rpc`](RPC) |
+| Create multiple records | [Bulk POST](Bulk-Requests) |
+| Restrict rows, fields or operations | [Access control](Access-Control), [SQL grants](Authorization-Registry) |
+| Manage commits and database sessions | [Transactions and sessions](Transactions-and-Sessions) |
+| Adjust limits, examples or generated docs | [Configuration](Configuration-Reference), [OpenAPI and Swagger](Custom-Documentation) |
+| Diagnose rejected requests or unexpected results | [Troubleshooting](Troubleshooting), [client compatibility](Compatibility) |
 
-## Customization topics
-
-- [Customization](Customization) is the hub page for serialization, methods, decorators, docs generation, and configuration.
-- [RPC / Custom Methods](RPC) covers `@jsonapi_rpc` methods.
-- [Security and Access Control](Access-Control) covers decorators, permission hooks, and auth-related examples.
-
-## Advanced topics
-
-- [Stateless Endpoints / JABase](Instances-without-a-SQLAlchemy-model)
-- [Performance](Performance)
-- [Existing Databases (Legacy)](Exposing-Existing-Databases)
-- [Docker / Deployment](Docker)
-- [Troubleshooting](Troubleshooting)
-
-## Notes on framework status
-
-- Flask is still the main documented path and the reference behavior.
-- FastAPI support exists in the repository and is documented here, but it should still be treated as experimental unless the maintainer says otherwise.
+Browse the [example applications](Examples), [choose a customization](Customization) or look up [model hooks](SAFRSBase-Customization).

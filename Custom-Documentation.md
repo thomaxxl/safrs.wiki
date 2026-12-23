@@ -1,101 +1,38 @@
-# OpenAPI / Swagger Customization
+# Customize Swagger and OpenAPI
 
-- Applies to: Flask and FastAPI
-- Best examples: [`examples/mini_examples/ex12_swagger.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex12_swagger.py), [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
-- Related pages: [Customization](Customization), [Column Types](Column-Types), [Quickstart (FastAPI)](Quickstart-FastAPI)
+| Quickstart | Interactive UI | Machine-readable schema | Access checks |
+| --- | --- | --- | --- |
+| [Flask](API-Creation) | `/api/` | `/api/swagger.json` | [`docs_decorators`](HTTP-Method-Decorators) |
+| [FastAPI](Quickstart-FastAPI) | `/docs` and `/redoc` | `/openapi.json` and `/swagger.json` | [`docs_dependencies`](FastAPI-Authorization) |
 
-## Flask docs generation basics
+Configure documentation access separately from model access. The schemas can reveal route names, model fields and static examples. Protect any custom UI or schema route you add yourself.
 
-Classic SAFRS generates Swagger/OpenAPI documentation as part of the Flask integration.
+## Document models and actions
 
-Useful customization areas include:
+- Add a YAML `description` in the model docstring. Use the part before `---` for structured metadata.
+- For an [RPC](RPC), add `args` with example values and optionally `parameters` for explicit parameter documentation. Match method names, argument names, defaults and HTTP verbs. Raw RPCs use a plain object body.
+- Set `User.name.property.columns[0].sample = "Ada"` before registration for a static column example. Built-in sample IDs and attributes use metadata without reading live rows.
+- For [computed attributes](JSON-encoding-and-decoding), supply a return annotation or `swagger_type`, plus `description`, `swagger_format` and a non-sensitive `default` when useful. Check request and response schemas separately for read-only and write-only fields.
 
-- model docstrings
-- RPC docstrings
-- `custom_swagger`
-- custom prefixes and spec URLs
+## Flask
 
-## Model and RPC docstrings
-
-SAFRS reads structured information from docstrings. A minimal model docstring can provide a description:
-
-```python
-class User(SAFRSBase, db.Model):
-    """
-    description: My User description
-    """
-```
-
-RPC methods can also document arguments in their docstrings:
+Pass a dictionary to `custom_swagger` to merge metadata into Swagger. In the Flask app context, replace the original adapter construction with this code.
 
 ```python
-@jsonapi_rpc(http_methods=["POST"])
-def add_order(cls, **kwargs):
-    """
-    args :
-        product_id : 1
-    """
+api = SafrsApi(
+    app, app_db=db, prefix="/api",
+    custom_swagger={"info": {"title": "Directory", "version": "1.0"}},
+)
 ```
 
-Rules:
+For a different spec path, set `api_spec_url` without the `.json` extension. The built-in UI points to `swagger.json` under the prefix. Set `swaggerui_blueprint=False` and configure your own UI to load the custom URL. See [custom Swagger](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex12_swagger.py) and [prefix configuration](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex13_prefix.py).
 
-- SAFRS reads only the part of the docstring before `---`
-- YAML mappings become structured OpenAPI metadata
-- plain text docstrings become the operation description
-- `args:` drives RPC request-body examples and JSON:API `meta.args` schemas
-- `parameters:` lets you add explicit OpenAPI parameters
+For API Logic Server clients, call `api.expose_als_schema(api_root="/api")` **after** registering the models. With the quickstart prefix, `GET /api/als_schema` returns JSON resource metadata and `GET /api/als_schema?yaml=1` returns YAML. This route uses the configured `docs_decorators`.
 
-For `valid_jsonapi=False` RPC methods, the generated request body is documented as a raw JSON object instead of `{"meta": {"args": ...}}`.
-Flask Swagger/OpenAPI also advertises `application/json` request/response media types for those raw-JSON RPC methods.
+## FastAPI
 
-## `custom_swagger`
+Configure `title`, `description`, `docs_url` and `openapi_url` on `FastAPI(...)`. Register resources before exporting the schema. Pass `include_examples_in_openapi=False` to `SafrsFastAPI` to omit generated operation examples.
 
-`examples/mini_examples/ex12_swagger.py` loads a JSON fragment and merges it into the generated Flask spec:
+For more precise types in `included`, set `safrs.SAFRS.MAX_UNION_INCLUDED_TYPES` before constructing the adapter. The default `0` uses a generic schema. A positive value enables typed unions up to that number of eligible types. `safrs.SAFRS.DOCUMENT_RELATIONSHIPS` defaults to `True`. Documentation settings do not restrict access to data.
 
-```python
-with open(Path(__file__).parent / "custom_swagger.json") as j_fp:
-    custom_swagger = json.load(j_fp)
-
-api = SafrsApi(app, host=host, port=port, prefix=api_prefix, custom_swagger=custom_swagger)
-```
-
-This is the main Flask-era hook for changing top-level schema content such as titles, security definitions, and descriptions.
-
-## Prefix and spec URL customization
-
-`examples/mini_examples/ex13_prefix.py` shows how to move the docs/spec under a custom prefix:
-
-```python
-api_spec_url = "/my_swagger"
-api = SafrsApi(app, host=HOST, port=PORT, prefix="/xx", swaggerui_blueprint=False, api_spec_url=api_spec_url)
-```
-
-`examples/mini_examples/ex14_flask_dispatch.py` goes further and mounts multiple SAFRS apps under different prefixes with `DispatcherMiddleware`.
-
-## Column and attribute schema metadata
-
-You can also influence generated schema details on fields and computed attributes:
-
-- `swagger_type`
-- `swagger_format`
-- `sample`
-
-See [Column Types](Column-Types) and `examples/demo_geoalchemy.py` for concrete field-level metadata.
-
-## FastAPI note
-
-FastAPI owns the final OpenAPI document in the FastAPI adapter.
-
-That means:
-
-- use FastAPI app settings such as `title`, `description`, `docs_url`, and `openapi_url`
-- SAFRS contributes routes, tags, and JSON:API-aware schemas to that OpenAPI document
-- Flask-only `custom_swagger` merge behavior does not map one-to-one to the FastAPI adapter
-
-In other words, customize Flask docs through SAFRS, but customize FastAPI docs through FastAPI first.
-
-## Examples
-
-- [`examples/mini_examples/ex12_swagger.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex12_swagger.py)
-- [`examples/mini_examples/ex13_prefix.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex13_prefix.py)
-- [`examples/mini_examples/ex14_flask_dispatch.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex14_flask_dispatch.py)
+Check [relationship item routes](Relationships-and-Includes#which-methods-are-available) and [compatibility](Compatibility) when generating clients.

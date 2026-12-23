@@ -1,66 +1,27 @@
-# Content Types and Errors
+# Send JSON:API requests and handle errors
 
-- Applies to: Flask and FastAPI
-- Best sources: [`safrs/request.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/request.py), [`safrs/errors.py`](https://github.com/thomaxxl/safrs/blob/master/safrs/errors.py), [`tests/test_fastapi_error_handling.py`](https://github.com/thomaxxl/safrs/blob/master/tests/test_fastapi_error_handling.py)
-- Related pages: [Filtering](JsonApi-filtering), [Troubleshooting](Troubleshooting), [Input Validation](Input-Validation)
+Use `Accept: application/vnd.api+json` to request a JSON:API response. On writes also send `Content-Type: application/vnd.api+json`. Use the bare media type unless the endpoint documents an extension. Some routes accept `application/json`, including [raw RPCs](RPC). See [client compatibility](Compatibility) for negotiation limits.
 
-## JSON:API media type
+FastAPI uses `safrs.fastapi.JSONAPIResponse` for JSON:API responses. You can also use this response class on a custom FastAPI route that already builds its own document.
 
-SAFRS uses the JSON:API media type:
-
-```text
-application/vnd.api+json
-```
-
-The FastAPI adapter uses a dedicated JSON:API response class for this media type.
-
-## When `application/json` is tolerated
-
-Current request parsing also tolerates `application/json` in some paths, but JSON:API is the canonical documented content type.
-
-## Unsupported media types
-
-The documented behavior for unsupported or malformed media-type negotiation is `415 Unsupported Media Type`.
-
-The FastAPI adapter also includes `415` in its generated error response documentation.
-
-## Validation and malformed input
-
-Common failure responses include:
-
-- `400` for SAFRS validation failures such as invalid filters or invalid payloads
-- `422` for request-shape validation errors in the FastAPI adapter
-
-## JSON:API error document shape
-
-Errors are returned as JSON:API-style error documents:
+Check the HTTP status first. Skip body parsing for `204`. On failure, look for a top-level `errors` array. A typical error looks like this.
 
 ```json
-{
-  "errors": [
-    {
-      "status": "400",
-      "detail": "..."
-    }
-  ]
-}
+{"errors":[{"status":"400","detail":"Invalid datetime value"}]}
 ```
 
-## Common status codes
+Treat the detail as a message for people. Use the HTTP status for program logic. Framework or proxy failures can have other response shapes.
 
-- `400` bad request / validation error
-- `404` missing resource
-- `409` constraint or relationship conflict
-- `415` unsupported media type
-- `422` request validation error
-- `500` internal server error
+| Status | What to check |
+| --- | --- |
+| `400` | Invalid value, ID, query filter, RPC arguments or [request shape](Input-Validation) |
+| `401` / `403` | Authentication, denied operation or representation, or a resource PATCH attempting to change linkage |
+| `404` | Route, resource or referenced target missing. A protected row can also be hidden |
+| `405` | Method disabled or used on the wrong route |
+| `409` | Conflicting insert, constraint failure or relationship conflict |
+| `413` | Request exceeds the configured body limit |
+| `415` | Unsupported request media type |
+| `422` | FastAPI request validation or a configured application error |
+| `500` | Unexpected server error. Check [logs](Debug-Logs) |
 
-## Relationship and constraint conflicts
-
-Relationship updates can fail with `409 Conflict` when database constraints or relationship rules are violated.
-
-The FastAPI tests specifically assert a JSON:API `409` response for relationship-update conflicts.
-
-## Integer overflow on ids
-
-Large ids that cannot be represented by the target database type are handled as validation failures. The repository contains explicit tests for integer overflow behavior.
+For a rejected write, fetch the affected resource before retrying. Avoid blindly repeating POST when you cannot tell whether a request committed. See [transaction handling](Transactions-and-Sessions) and [troubleshooting](Troubleshooting).

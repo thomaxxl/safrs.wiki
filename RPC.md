@@ -1,131 +1,59 @@
-# RPC / Custom Methods
+# Add a custom action with jsonapi_rpc
 
-- Applies to: Flask and FastAPI
-- Best examples: [`examples/mini_examples/ex08_rpc.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex08_rpc.py), [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
-- Related pages: [Customization](Customization), [HTTP Methods and Hooks](HTTP-Methods), [Examples](Examples)
-
-## What this page covers
-
-SAFRS supports JSON:API-style RPC endpoints through `@jsonapi_rpc`.
-
-You can expose:
-
-- class-level RPC methods
-- instance-level RPC methods
-
-## Class-level vs instance-level RPC
-
-Class-level RPC methods live on the collection path, for example:
-
-- `/Orders/add_order`
-
-Instance-level RPC methods live on the instance path, for example:
-
-- `/People/{id}/send_mail`
-
-## Basic decorator shape
-
-`ex08_rpc.py` shows the usual class-level pattern:
+Use an RPC for a named operation that does not fit ordinary [CRUD](API-Functionality). Import `jsonapi_rpc` from `safrs` and add these methods to the `User` class in either quickstart. Expose the model as usual.
 
 ```python
 @classmethod
 @jsonapi_rpc(http_methods=["POST"])
-def add_order(cls, **kwargs):
-    return {}
-```
-
-## `valid_jsonapi=False`
-
-If the endpoint is more service-like than resource-like, you can loosen the expected payload shape.
-
-`ex10_jabase.py` uses:
-
-```python
-@jsonapi_rpc(http_methods=["POST"], valid_jsonapi=False)
-def rpc(*args, a0=0, a1=1):
-    return {"a0": a0, "a1": a1}
-```
-
-This is especially useful for `JABase` service endpoints.
-
-## Argument source contract
-
-SAFRS uses one shared RPC argument parser for Flask and FastAPI.
-
-| Mode | GET | POST / PATCH / DELETE |
-| --- | --- | --- |
-| `valid_jsonapi=True` | query string only | `{"meta": {"args": {...}}}` |
-| `valid_jsonapi=False` | query string only | raw JSON object |
-
-Notes:
-
-- GET ignores the request body.
-- Reserved JSON:API transport params such as `include`, `fields[...]`, `filter[...]`, and `page[...]` are stripped before kwargs are passed to your method.
-- Invalid payload shapes are client errors (`400`), not silent fallbacks.
-- Missing or unexpected kwargs are validated against the Python function signature before the method is invoked.
-
-## Return shape
-
-By default, RPC results are normalized with this contract:
-
-| Python return value | Response shape |
-| --- | --- |
-| existing JSON:API document | passed through |
-| one SAFRS resource | `{"data": ...}` |
-| list of SAFRS resources | `{"data": [...]}` |
-| scalar / dict / list of scalars | `{"meta": {"result": ...}}` |
-| `None` | `{"meta": {}}` |
-| `valid_jsonapi=False` | raw JSON body |
-
-For advanced cases, SAFRS also supports custom response helpers such as `SAFRSFormattedResponse`.
-
-## Error contract
-
-- argument binding mistakes such as missing required kwargs or unexpected kwargs return `400`
-- explicit `ValidationError(...)` raised by your RPC method also returns `400`
-- unhandled application errors still return `500`
-
-Binding failures keep the signature detail in the error message, for example:
-
-- `Invalid RPC args: missing a required argument: 'email'`
-- `Invalid RPC args: got an unexpected keyword argument 'extra'`
-
-If the method needs input validation, raise `ValidationError` directly instead of relying on a generic exception.
-
-## Docstring contract
-
-RPC metadata comes from the part of the docstring before `---`.
-
-- YAML mappings become structured metadata
-- plain text becomes the operation description
-- `args:` is used for request-body examples and query/body documentation
-- `parameters:` is used for explicit OpenAPI parameter entries
-
-Example:
-
-```python
-@jsonapi_rpc(http_methods=["POST"])
-def add_order(cls, product_id=1):
+def format_name(cls, name: str):
     """
-    description: Create a new order
+    description: Trim a name
     args:
-        product_id: 1
-    parameters:
-        - name: dry_run
-          in: query
-          type: boolean
-          default: false
-    ---
-    Free-form text after the delimiter is ignored by the metadata parser.
+        name: Ada
     """
+    if not isinstance(name, str):
+        from safrs import ValidationError
+        raise ValidationError("Expected a text name")
+    return name.strip()
+
+@jsonapi_rpc(http_methods=["GET"])
+def greeting(self, prefix="Hello"):
+    return f"{prefix}, {self.name}"
 ```
 
-## Examples
+A class method uses the collection URL. An instance method uses a resource ID. On a fresh quickstart database these calls return `"Ada"` and `"Hi, Ada"` under `meta.result`.
 
-- [`examples/mini_examples/ex08_rpc.py`](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex08_rpc.py)
-- [`examples/demo_pythonanywhere_com.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_pythonanywhere_com.py)
-- [`examples/demo_fastapi.py`](https://github.com/thomaxxl/safrs/blob/master/examples/demo_fastapi.py)
+```bash
+curl -sS "$API/Users/format_name" \
+  -H 'Content-Type: application/vnd.api+json' \
+  -d '{"meta":{"args":{"name":"  Ada  "}}}'
+curl -sS "$API/Users/1/greeting?prefix=Hi"
+```
 
-## FastAPI note
+## Pass arguments
 
-The FastAPI adapter also discovers and documents `@jsonapi_rpc` methods. See the FastAPI demo for working examples.
+| Mode | Input |
+| --- | --- |
+| GET | Query parameters. The request body is ignored |
+| POST, the default | An object in `meta.args` |
+| POST with `valid_jsonapi=False` | A JSON object such as `{"name":"Ada"}` at the top level |
+
+GET values arrive as strings. Convert and validate them in your method. SAFRS reserves `include`, `sort`, `filter`, `filter[...]`, `fields[...]` and `page[offset]`, `page[limit]`, `page[number]`, `page[size]`. Avoid those names for arguments.
+
+SAFRS binds keyword arguments to the Python signature. Python defaults apply to omitted arguments. Missing required arguments, unexpected arguments without `**kwargs` and malformed envelopes can return `400`. Type annotations and docstring examples do not validate inputs. Raise `safrs.ValidationError` for an invalid value.
+
+## Return a result
+
+| Return value | Default response |
+| --- | --- |
+| One model instance | Resource in `data` |
+| Nonempty list, tuple or set of model instances | Resources in `data` |
+| Scalar, ordinary dictionary, empty list or other list | Value in `meta.result` |
+| `None` | Empty `meta` |
+| `{"data": []}` | Explicit empty resource collection |
+
+SAFRS unwraps `SAFRSFormattedResponse` and recognizes dictionaries containing `data`, `meta`, `errors`, `included`, `links` or `jsonapi` as documents. Use those keys deliberately. This handling also precedes raw mode. Other raw-mode values are encoded directly. See [a service without a mapped table](Instances-without-a-SQLAlchemy-model).
+
+SAFRS checks recognizable resource results. Your code must authorize custom queries, side effects and any values copied into a plain dictionary or string. Use [the request session](Transactions-and-Sessions) for writes. [Registered models](Authorization-Registry) cannot own RPCs.
+
+For [generated documentation](Custom-Documentation), supply YAML `description` and `args` before a `---` separator in the docstring. Keep examples consistent with the Python signature. See the [RPC example](https://github.com/thomaxxl/safrs/blob/master/examples/mini_examples/ex08_rpc.py).
