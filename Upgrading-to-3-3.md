@@ -4,7 +4,7 @@ Check the [installed version](Installation) in the environment that serves the A
 
 ## Before opening existing data
 
-- **Check stored JSON.** If you use `safrs.safrs_types.JSONType`, back up and migrate old pickle-backed values to UTF-8 JSON. See [column types](Column-Types#store-json). Skip this step for native SQLAlchemy `JSON`.
+- **Check stored JSON.** If you use `safrs.safrs_types.JSONType`, back up the database and test legacy reads on a copy. Supported values need no bulk rewrite. Stop 3.2 readers before allowing 3.3 writes and plan for rollback. See [column types](Column-Types#store-json). Native SQLAlchemy `JSON` is unaffected.
 - **Check dependencies.** Resolve your lockfile against the package metadata. SAFRS 3.3 declares SQLAlchemy `>=2.0.48` and FastAPI `>=0.135.1`. Use [the installation checks](Installation#check-dependencies) to inspect your distribution.
 - **Review session ownership.** For FastAPI use a fresh synchronous `session_factory` and `current_session()`. A tracked write to a concrete model with `db_commit=False` disables automatic commit for the request. See [sessions](Transactions-and-Sessions).
 

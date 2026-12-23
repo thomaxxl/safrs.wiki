@@ -15,7 +15,11 @@ preferences = Column(JSON, nullable=True)
 
 For a binary column, `from safrs.safrs_types import JSONType` provides a `TypeDecorator` that stores UTF-8 encoded JSON in a BLOB.
 
-**Upgrading from 3.2** — older `JSONType` columns can contain pickled data. Back up the database, convert trusted historical values to JSON-compatible values in a separate migration and verify reads and writes before switching the application. The current decoder does not convert pickles automatically. Native SQLAlchemy `JSON` columns do not require this migration.
+**Upgrading from 3.2** — SAFRS 3.3.0 can read supported legacy `JSONType` values and UTF-8 JSON in the same column. Reading a row leaves its bytes unchanged. Inserts and explicit writes to the column store UTF-8 JSON. SQL NULL stays SQL NULL. Supported rows need no bulk rewrite.
+
+Back up the database and test reads on a copy. The legacy reader accepts JSON values stored with standard pickle protocols 0–5, including lists and dictionaries with string keys. It limits input to 16 MiB and nesting to 100 levels. Additional limits apply to operations, integer size and expanded values. Unsupported objects, cycles, non-finite numbers, malformed data and values over these limits raise `ValueError`. Check large or custom-encoded values separately.
+
+Stop 3.2 readers before enabling 3.3 writes. Older readers cannot read the new format, so plan for data recovery if you roll back after writes begin. Native SQLAlchemy `JSON` columns are unaffected.
 
 ## Add custom conversion
 
