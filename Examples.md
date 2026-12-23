@@ -15,3 +15,15 @@ Start with the [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI) quickstart
 | Try an admin client with sample data | [Northwind with FastAPI](https://github.com/thomaxxl/safrs/tree/master/examples/docker_fastapi_demo) | [Docker demo](Docker) |
 
 Example URLs and prefixes vary by app. Check the generated documentation for that example before reusing a request. Supply your own [authentication](Access-Control) before exposing any sample outside a local environment.
+
+## Playbook and API design skill
+
+Follow the [SAFRS playbook](https://github.com/thomaxxl/safrs/tree/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook) to copy and run the FastAPI, SQLite and React-admin starter. Keep it on localhost because it has no authentication. In the admin, open **Orders → Office supplies**.
+
+1. Follow [the relationship requests](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/relationships.md). The list includes `customer` for the name. The detail page also includes `lines.product`. For a longer order, page through `/api/Order/1/lines` using [`links.next`](Sorting-Pagination-and-Sparse-Fieldsets).
+2. Compare the [computed total and submit action](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/extensions.md). The sample starts at 1,100 cents. **Submit order** calls `POST /api/Order/1/submit`. Refresh to see the saved status.
+3. Inspect the [generated client schema](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/admin-yaml.md) at `/ui/admin/admin.yaml`. The starter serves OpenAPI at `/jsonapi.json`. The [FastAPI quickstart](Quickstart-FastAPI) uses the default `/openapi.json`.
+
+For a design review, open the [SAFRS API design skill](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/skills/safrs-api-design/SKILL.md). To use it in another Codex project, copy the entire [`safrs-api-design` folder](https://github.com/thomaxxl/safrs/tree/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/skills/safrs-api-design) into that project's `.agents/skills/` directory. Try this prompt with the starter open.
+
+> $safrs-api-design Review how Order.lines is loaded. Show how to edit one line without replacing the other pages, and explain which permissions Order.submit needs.

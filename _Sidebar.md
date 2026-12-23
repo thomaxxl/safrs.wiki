@@ -6,6 +6,7 @@
 - [FastAPI quickstart](Quickstart-FastAPI)
 - [Upgrade from 3.2](Upgrading-to-3-3)
 - [Examples](Examples)
+- [Playbook and API design skill](Examples#playbook-and-api-design-skill)
 
 **Use the API**
 

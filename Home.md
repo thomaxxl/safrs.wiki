@@ -10,6 +10,13 @@ This guide covers SAFRS 3.3. See [Upgrading from 3.2](Upgrading-to-3-3) for chan
 2. [Create, fetch and edit a record](API-Functionality) using the same sample model on either adapter.
 3. [Add a relationship](Relationships-and-Includes) and fetch related records in one request.
 
+## Playbook and API design skill
+
+- [SAFRS playbook](https://github.com/thomaxxl/safrs/tree/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook) — run a FastAPI and React-admin order app. See how SQLAlchemy models drive the forms, how the client loads related records and how a button calls an RPC.
+- [SAFRS API design skill](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/skills/safrs-api-design/SKILL.md) — use this guide with a coding agent or review it yourself to choose between resources, relationships, computed attributes and RPCs. It covers Flask and FastAPI, including permissions and safe updates.
+
+[Walk through an order and try a design review](Examples#playbook-and-api-design-skill).
+
 ## Choose a feature
 
 | I want to… | Use |
