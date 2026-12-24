@@ -1,17 +1,22 @@
 # Install SAFRS
 
-Use Python 3.10 or later. These commands create an isolated environment on macOS or Linux.
+Use Python 3.10 or later. Create an isolated environment on macOS or Linux.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install safrs
-python -c "import safrs; print(safrs.__version__)"
 ```
 
-The 3.3 examples use APIs such as `session_factory` and `jsonapi_filter_fields`. Check the version printed above before using them. If you have 3.2, see [Upgrading to 3.3](Upgrading-to-3-3).
+## Choose an adapter
 
-The standard package includes Flask, Flask-SQLAlchemy and FastAPI with its standard dependencies. You can start with either [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI). Both quickstarts use SQLite. For a different database, install the driver required by your SQLAlchemy connection URL.
+| Application | Install | Verify |
+| --- | --- | --- |
+| [Flask](API-Creation) | `python -m pip install safrs` | `python -c "from safrs import SafrsApi"` |
+| [FastAPI](Quickstart-FastAPI) or both | `python -m pip install "safrs[fastapi]"` | `python -c "from safrs.fastapi import SafrsFastAPI"` |
+
+SAFRS 3.3 includes Flask and Flask-SQLAlchemy by default. The `fastapi` extra adds `fastapi[standard]`, including the Uvicorn server. You can add it to an existing Flask environment with the second command. Quote the brackets in a shell. In a requirements file, write `safrs[fastapi]` without quotes and keep any version constraint after the bracket.
+
+Both quickstarts use SQLite. For another database, install its SQLAlchemy driver. Check the installed version with `python -c "import safrs; print(safrs.__version__)"`. For 3.2 applications, see [Upgrading to 3.3](Upgrading-to-3-3).
 
 ## Run the repository examples
 
@@ -24,6 +29,13 @@ python -m pip install -e .
 python examples/mini_app.py
 ```
 
+For the FastAPI example, run these commands from the same checkout.
+
+```bash
+python -m pip install -e ".[fastapi]"
+python examples/mini_fastapi_app.py
+```
+
 For the larger [examples](Examples), install their additional requirements as needed.
 
 ```bash
@@ -32,7 +44,9 @@ python -m pip install -r examples/requirements.txt
 
 ## Check dependencies
 
-The `flask` and `fastapi` extras overlap with the default installation. The package also lists `all`, `dev` and `test`. If an older installation recipe uses `admin` or `db2api`, check whether your distribution actually provides that extra. This snippet prints the available extras and dependency ranges.
+The `flask` extra remains available for compatibility. The `all`, `dev` and `test` extras include both adapters. A previous FastAPI installation can remain in an upgraded environment. To verify the default dependencies, start in a fresh virtual environment and run `python -m pip check` after installation.
+
+This snippet prints the available extras and dependency ranges.
 
 ```python
 from importlib.metadata import metadata

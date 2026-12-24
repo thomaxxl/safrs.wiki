@@ -5,10 +5,12 @@ Check the [installed version](Installation) in the environment that serves the A
 ## Before opening existing data
 
 - **Check stored JSON.** If you use `safrs.safrs_types.JSONType`, back up the database and test legacy reads on a copy. Supported values need no bulk rewrite. Stop 3.2 readers before allowing 3.3 writes and plan for rollback. See [column types](Column-Types#store-json). Native SQLAlchemy `JSON` is unaffected.
-- **Check dependencies.** Resolve your lockfile against the package metadata. SAFRS 3.3 declares SQLAlchemy `>=2.0.48` and FastAPI `>=0.135.1`. Use [the installation checks](Installation#check-dependencies) to inspect your distribution.
+- **Choose the adapter.** Flask applications can keep `safrs`. FastAPI applications should change the dependency to `safrs[fastapi]` before regenerating their lockfile and rebuilding deployment images. The base package requires SQLAlchemy `>=2.0.48` and Flask-SQLAlchemy `>=3.1.1`. The [FastAPI extra](Installation#choose-an-adapter) adds `fastapi[standard]>=0.135.1`.
 - **Review session ownership.** For FastAPI use a fresh synchronous `session_factory` and `current_session()`. A tracked write to a concrete model with `db_commit=False` disables automatic commit for the request. See [sessions](Transactions-and-Sessions).
 
 ## Review application code
+
+If a Flask module still imports `flask_sqlalchemy.BaseQuery`, see [updating legacy type hints](Troubleshooting#legacy-basequery-imports).
 
 1. Declare every field used by a custom `filter` or `_s_filter` with [`@jsonapi_filter_fields`](JsonApi-filtering#define-a-custom-filter). Check sorting against field visibility.
 2. On FastAPI move cross-resource checks into [operation policies](FastAPI-Authorization). Ordinary route dependencies stay local. Replace Flask-style model decorators. On Flask check [HEAD and upsert permissions](HTTP-Method-Decorators).

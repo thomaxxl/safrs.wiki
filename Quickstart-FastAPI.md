@@ -1,6 +1,12 @@
 # Quickstart with FastAPI
 
-The experimental FastAPI adapter exposes SQLAlchemy models using FastAPI routes and OpenAPI. After [installing SAFRS](Installation), save this as `fastapi_app.py`. The example creates `users.db` in the working directory.
+The experimental FastAPI adapter exposes SQLAlchemy models using FastAPI routes and OpenAPI. Install the [FastAPI extra](Installation#choose-an-adapter) in the environment that will serve the app.
+
+```bash
+python -m pip install "safrs[fastapi]"
+```
+
+Save this as `fastapi_app.py`. The example creates `users.db` in the working directory.
 
 ```python
 from types import SimpleNamespace

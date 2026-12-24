@@ -7,10 +7,21 @@ Start with a GET of the collection and a single known ID. Add filters, includes 
 | Symptom | Check |
 | --- | --- |
 | Import fails or a keyword is unknown | Check the active Python environment and [installed SAFRS version](Installation). Use [3.3 options](Upgrading-to-3-3) only with a matching package |
+| `No module named 'fastapi'` or the SAFRS adapter requests FastAPI | Run `python -m pip install "safrs[fastapi]"` with the server's interpreter. For an editable checkout use `python -m pip install -e ".[fastapi]"`. Add the [extra](Installation#choose-an-adapter) to deployment requirements too |
 | Model absent from docs | Call `api.expose_object(Model)` before serving requests. On Flask use the app context. Reload the generated [schema](Custom-Documentation) |
 | Collection returns 404 | Check the prefix and table name. The quickstarts expose `/api/Users/` with resource type `User` |
 | Wrong database or missing session | Bind `app_db` explicitly, use `current_session()` and check [session ownership](Transactions-and-Sessions) |
 | Browser fails but curl works | Inspect the OPTIONS preflight, origin and allowed headers in [CORS](CORS) |
+
+## Legacy BaseQuery imports
+
+Flask-SQLAlchemy 3.0 renamed `BaseQuery` to `Query`. An older import can stop the server at startup even when the name is used only in an annotation. For a type hint that uses ordinary SQLAlchemy query methods, replace `from flask_sqlalchemy import BaseQuery` with the following import.
+
+```python
+from sqlalchemy.orm import Query as BaseQuery
+```
+
+Existing `BaseQuery` annotations can stay as written. Change qualified annotations such as `flask_sqlalchemy.BaseQuery` to the local name `BaseQuery`. If the code needs Flask-specific methods such as `get_or_404()`, use `from flask_sqlalchemy.query import Query as BaseQuery` with Flask-SQLAlchemy 3.x.
 
 ## Unexpected responses
 

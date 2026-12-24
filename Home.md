@@ -6,7 +6,7 @@ This guide covers SAFRS 3.3. See [Upgrading from 3.2](Upgrading-to-3-3) for chan
 
 ## Get started
 
-1. [Install SAFRS](Installation) and choose [Flask](API-Creation) or [FastAPI](Quickstart-FastAPI). The FastAPI adapter is experimental.
+1. [Install SAFRS](Installation#choose-an-adapter) with `python -m pip install safrs` for [Flask](API-Creation) or `python -m pip install "safrs[fastapi]"` for the experimental [FastAPI adapter](Quickstart-FastAPI).
 2. [Create, fetch and edit a record](API-Functionality) using the same sample model on either adapter.
 3. [Add a relationship](Relationships-and-Includes) and fetch related records in one request.
 
