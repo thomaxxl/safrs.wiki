@@ -18,12 +18,21 @@ Example URLs and prefixes vary by app. Check the generated documentation for tha
 
 ## Playbook and API design skill
 
-Follow the [SAFRS playbook](https://github.com/thomaxxl/safrs/tree/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook) to copy and run the FastAPI, SQLite and React-admin starter. Keep it on localhost because it has no authentication. In the admin, open **Orders → Office supplies**.
+Follow the [SAFRS playbook](https://github.com/thomaxxl/safrs/tree/master/safrs_playbook) to run the FastAPI, SQLite and React-admin starter. Keep it on localhost because it has no authentication. From a 3.3.0 source checkout with Python 3.12 and Node 24, run the following commands.
 
-1. Follow [the relationship requests](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/relationships.md). The list includes `customer` for the name. The detail page also includes `lines.product`. For a longer order, page through `/api/Order/1/lines` using [`links.next`](Sorting-Pagination-and-Sparse-Fieldsets).
-2. Compare the [computed total and submit action](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/extensions.md). The sample starts at 1,100 cents. **Submit order** calls `POST /api/Order/1/submit`. Refresh to see the saved status.
-3. Inspect the [generated client schema](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/safrs_playbook/docs/admin-yaml.md) at `/ui/admin/admin.yaml`. The starter serves OpenAPI at `/jsonapi.json`. The [FastAPI quickstart](Quickstart-FastAPI) uses the default `/openapi.json`.
+```bash
+cd safrs_playbook/starter
+./setup.sh
+./run.sh
+```
 
-For a design review, open the [SAFRS API design skill](https://github.com/thomaxxl/safrs/blob/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/skills/safrs-api-design/SKILL.md). To use it in another Codex project, copy the entire [`safrs-api-design` folder](https://github.com/thomaxxl/safrs/tree/ec9952991562dc14190a9c2f85a1fd7a4f2391e7/skills/safrs-api-design) into that project's `.agents/skills/` directory. Try this prompt with the starter open.
+Setup uses the checkout's SAFRS with the FastAPI extra. For a standalone copy, point `SAFRS_SOURCE` at the absolute path of your checkout or wheel when running setup. See the [starter quickstart](https://github.com/thomaxxl/safrs/blob/master/safrs_playbook/docs/quickstart.md). Open the [admin app](http://127.0.0.1:5173/) and choose **Orders → Office supplies**.
+
+1. Follow [the relationship requests](https://github.com/thomaxxl/safrs/blob/master/safrs_playbook/docs/relationships.md). The list includes `customer` for the name. The detail page also includes `lines.product`. For a longer order, page through `/api/Order/1/lines` using [`links.next`](Sorting-Pagination-and-Sparse-Fieldsets).
+2. Compare the [computed total and submit action](https://github.com/thomaxxl/safrs/blob/master/safrs_playbook/docs/extensions.md). The sample starts at 1,100 cents. **Submit order** calls `POST /api/Order/1/submit`. Refresh to see the saved status.
+3. Inspect the [generated client schema](https://github.com/thomaxxl/safrs/blob/master/safrs_playbook/docs/admin-yaml.md) at `/ui/admin/admin.yaml`. The starter serves OpenAPI at `/jsonapi.json`. The [FastAPI quickstart](Quickstart-FastAPI) uses the default `/openapi.json`.
+4. See how [validation errors](https://github.com/thomaxxl/safrs/blob/master/safrs_playbook/docs/errors.md) attach to individual inputs and preserve unsaved changes when the API rejects a write.
+
+For a design review, open the [SAFRS API design skill](https://github.com/thomaxxl/safrs/blob/master/skills/safrs-api-design/SKILL.md). To use it in another Codex project, copy the entire [`safrs-api-design` folder](https://github.com/thomaxxl/safrs/tree/master/skills/safrs-api-design) into that project's `.agents/skills/` directory. Try this prompt with the starter open.
 
 > $safrs-api-design Review how Order.lines is loaded. Show how to edit one line without replacing the other pages, and explain which permissions Order.submit needs.

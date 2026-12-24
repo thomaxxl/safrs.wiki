@@ -4,7 +4,7 @@ Set `http_methods` on the model before exposing it. Both adapters use this setti
 
 ## Client-generated IDs and upserts
 
-By default, `allow_client_generated_ids` is false. Omit `data.id` on a create. A supplied ID may be ignored.
+By default, `allow_client_generated_ids` is false. Omit `data.id` on a create. With client IDs disabled, legacy mode can ignore a supplied ID and [strict mode](Compatibility) returns `403`.
 
 When you enable client IDs, supply a nonempty string `data.id` or all required primary key fields on each create. With the default `upsert = True`, a POST matching an existing ID updates that row. A new ID creates a row. To accept client IDs for creation only, put these settings on the model.
 

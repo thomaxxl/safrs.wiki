@@ -15,12 +15,13 @@ Treat the detail as a message for people. Use the HTTP status for program logic.
 | Status | What to check |
 | --- | --- |
 | `400` | Invalid value, ID, query filter, RPC arguments or [request shape](Input-Validation) |
-| `401` / `403` | Authentication, denied operation or representation, or a resource PATCH attempting to change linkage |
+| `401` / `403` | Authentication, denied operation or representation, a legacy resource PATCH changing linkage, or a strict POST with disabled client IDs |
 | `404` | Route, resource or referenced target missing. A protected row can also be hidden |
 | `405` | Method disabled or used on the wrong route |
-| `409` | Conflicting insert, constraint failure or relationship conflict |
+| `406` | Strict mode rejected an invalid JSON:API `Accept` choice. Retry with the bare media type |
+| `409` | Conflicting insert, constraint failure, relationship conflict, or a conflicting type or PATCH ID in strict mode |
 | `413` | Request exceeds the configured body limit |
-| `415` | Unsupported request media type |
+| `415` | Unsupported request media type. In strict mode check for a charset or unsupported extension on JSON:API `Content-Type` |
 | `422` | FastAPI request validation or a configured application error |
 | `500` | Unexpected server error. Check [logs](Debug-Logs) |
 

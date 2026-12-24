@@ -9,23 +9,29 @@ source .venv/bin/activate
 
 ## Choose an adapter
 
-| Application | Install | Verify |
+This guide covers the 3.3.0 candidate. **While PyPI still serves 3.2.0, use the checkout column** from the root of your 3.3.0 source checkout, next to `pyproject.toml`. Installing an unversioned package from PyPI can give you an older API.
+
+| Application | From this checkout | Once 3.3.0 is on PyPI |
 | --- | --- | --- |
-| [Flask](API-Creation) | `python -m pip install safrs` | `python -c "from safrs import SafrsApi"` |
-| [FastAPI](Quickstart-FastAPI) or both | `python -m pip install "safrs[fastapi]"` | `python -c "from safrs.fastapi import SafrsFastAPI"` |
+| [Flask](API-Creation) | `python -m pip install -e .` | `python -m pip install "safrs==3.3.0"` |
+| [FastAPI](Quickstart-FastAPI) or both | `python -m pip install -e ".[fastapi]"` | `python -m pip install "safrs[fastapi]==3.3.0"` |
 
-SAFRS 3.3 includes Flask and Flask-SQLAlchemy by default. The `fastapi` extra adds `fastapi[standard]`, including the Uvicorn server. You can add it to an existing Flask environment with the second command. Quote the brackets in a shell. In a requirements file, write `safrs[fastapi]` without quotes and keep any version constraint after the bracket.
+SAFRS 3.3 includes Flask and Flask-SQLAlchemy by default. The `fastapi` extra adds `fastapi[standard]`, including the Uvicorn server. You can add it to an existing Flask environment. Quote the brackets in a shell. In a requirements file, write `safrs[fastapi]` without quotes and keep any version constraint after the bracket.
 
-Both quickstarts use SQLite. For another database, install its SQLAlchemy driver. Check the installed version with `python -c "import safrs; print(safrs.__version__)"`. For 3.2 applications, see [Upgrading to 3.3](Upgrading-to-3-3).
+Verify the version and imported source path from your application directory. For an editable installation the path should point into your checkout.
+
+```bash
+python -c "import safrs; from safrs import SafrsApi; print(safrs.__version__, safrs.__file__)"
+python -m pip check
+```
+
+For FastAPI also run `python -c "from safrs.fastapi import SafrsFastAPI"`. Both quickstarts use SQLite. For another database, install its SQLAlchemy driver. For 3.2 applications, see [Upgrading to 3.3](Upgrading-to-3-3).
 
 ## Run the repository examples
 
-The `examples/` directory comes with the source checkout. In an activated environment, run the following commands to use that checkout.
+The [source repository](https://github.com/thomaxxl/safrs) includes the `examples/` directory. From the same checkout and activated environment used above, run the Flask example.
 
 ```bash
-git clone https://github.com/thomaxxl/safrs
-cd safrs
-python -m pip install -e .
 python examples/mini_app.py
 ```
 
@@ -44,7 +50,7 @@ python -m pip install -r examples/requirements.txt
 
 ## Check dependencies
 
-The `flask` extra remains available for compatibility. The `all`, `dev` and `test` extras include both adapters. A previous FastAPI installation can remain in an upgraded environment. To verify the default dependencies, start in a fresh virtual environment and run `python -m pip check` after installation.
+The `flask` extra remains available for compatibility. A previous FastAPI installation can remain in an upgraded environment. Use a fresh virtual environment when checking which dependencies a plain install brings in.
 
 This snippet prints the available extras and dependency ranges.
 

@@ -43,7 +43,9 @@ The collection path uses `Users` from `__tablename__`. The resource in `data` ha
 
 ## Use your own app
 
-Initialize Flask-SQLAlchemy first. Register public models inside the app context and set [configuration](Configuration-Reference) before constructing `SafrsApi`. Flask also supports `api.expose(User, Book)` to register several models with the same options. Use separate calls for different access rules.
+Initialize Flask-SQLAlchemy first. Register public models inside the app context and set [configuration](Configuration-Reference) before constructing `SafrsApi`. The default [JSON:API mode](Compatibility) is `legacy`. Set `jsonapi_mode="strict"` on the adapter to enable strict relationship links and request checks.
+
+Flask also supports `api.expose(User, Book)` to register several models with the same options. Use separate calls for different access rules.
 
 Use migrations for persistent tables. `create_all()` creates missing tables and leaves existing columns unchanged. See [existing databases and binds](Exposing-Existing-Databases) for an application with an established schema.
 

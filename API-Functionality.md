@@ -30,7 +30,7 @@ curl -i -X PATCH "$API/Users/2/" \
 curl -i -X DELETE "$API/Users/2/"
 ```
 
-Send the matching type and ID, and include only attributes you want to change. Omit `relationships` when editing attributes. To change linkage, use the [relationship endpoint](Relationships-and-Includes#change-a-relationship).
+Send the matching type and ID, and include only attributes you want to change. Omit `relationships` for attribute-only edits. Use the [relationship endpoint](Relationships-and-Includes#change-a-relationship) to change linkage. In strict mode you can [update attributes and relationships together](Relationships-and-Includes#resource-patch-and-relationship-patch).
 
 ## Choose the endpoint
 

@@ -1,6 +1,6 @@
 # Upgrade an application from 3.2 to 3.3
 
-Check the [installed version](Installation) in the environment that serves the API. Review these items before switching existing clients or databases.
+Check the [installed version and source path](Installation) in the environment that serves the API. Use the same candidate build for all readers and writers. Review these items before switching existing clients or databases.
 
 ## Before opening existing data
 
@@ -22,5 +22,11 @@ If a Flask module still imports `flask_sqlalchemy.BaseQuery`, see [updating lega
 
 - The default maximum page size is now **1,000**, down from 100,000. The default page remains 250. Follow [page links](Sorting-Pagination-and-Sparse-Fieldsets) and check [limits](Configuration-Reference#request-limits) for bulk writes, bodies, filters and includes.
 - Send [dates and times](Input-Validation#date-and-time-values) in the accepted formats. Use a space between the date and time.
-- Submit attribute changes and linkage changes to their respective [endpoints](Relationships-and-Includes#resource-patch-and-relationship-patch). A resource PATCH with missing targets or changed linkage rejects the entire update.
+- Keep [legacy mode](Compatibility) while upgrading clients. A resource PATCH with missing targets or changed linkage rejects the entire update. Use the [relationship endpoint](Relationships-and-Includes#change-a-relationship) for membership changes.
 - Handle [adapter differences](Compatibility), including FastAPI `422` responses and one-item [bulk results](Bulk-Requests).
+
+## Enable strict mode separately
+
+Before setting `jsonapi_mode="strict"`, check that clients send only intentional edits. In strict mode a [resource PATCH](Relationships-and-Includes#resource-patch-and-relationship-patch) replaces each supplied relationship together with the attribute changes. Sending a paginated subset can remove unseen rows.
+
+Use `links.related` for full records and `links.self` for identifiers. Include relationship names in [sparse fieldsets](Sorting-Pagination-and-Sparse-Fieldsets#select-attributes). Send bare JSON:API headers, remove unknown query parameters and handle the [stricter error responses](Content-Types-and-Errors).

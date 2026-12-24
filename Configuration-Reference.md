@@ -24,6 +24,10 @@ safrs.SAFRS.RELATIONSHIP_LOAD_STRATEGY = "auto"
 
 Use integers and real booleans. If you load settings from environment variables, convert them in your application. Flask app values take precedence over the app's initial SAFRS settings and shared defaults.
 
+## JSON:API mode
+
+Pass `jsonapi_mode="strict"` to `SafrsApi` or `SafrsFastAPI` to opt in per API. Otherwise Flask checks `app.config["SAFRS_JSONAPI_MODE"]` first. Both adapters use the `SAFRS_JSONAPI_MODE` environment variable as a fallback and default to `"legacy"`. The mode is set at construction. Review [request validation, relationship URLs and PATCH behavior](Compatibility) before switching.
+
 ## Request limits
 
 | Setting | Default | What it controls |

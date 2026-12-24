@@ -17,7 +17,7 @@
 - [Bulk requests](Bulk-Requests)
 - [Custom actions](RPC)
 - [Content types and errors](Content-Types-and-Errors)
-- [Client compatibility](Compatibility)
+- [JSON:API modes and client compatibility](Compatibility)
 
 **Build an API**
 
